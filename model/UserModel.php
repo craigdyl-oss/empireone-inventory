@@ -15,25 +15,28 @@ class UserModel {
     }
 
     public function findById(int $id): array|false {
-        $stmt = $this->db->prepare('SELECT id, name, username, role, created_at FROM users WHERE id = ?');
+        $stmt = $this->db->prepare('SELECT id, name, username, role, email, contact_number, created_at FROM users WHERE id = ?');
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
 
     public function findAll(): array {
-        $stmt = $this->db->query('SELECT id, name, username, role, created_at FROM users ORDER BY name ASC');
+        $stmt = $this->db->query('SELECT id, name, username, role, email, contact_number, created_at FROM users ORDER BY name ASC');
         return $stmt->fetchAll();
     }
 
     public function create(array $data): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO users (name, username, password, role) VALUES (:name, :username, :password, :role)'
+            'INSERT INTO users (name, username, password, role, email, contact_number)
+             VALUES (:name, :username, :password, :role, :email, :contact_number)'
         );
         $stmt->execute([
-            ':name'     => $data['name'],
-            ':username' => $data['username'],
-            ':password' => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
-            ':role'     => $data['role'] ?? 'staff',
+            ':name'           => $data['name'],
+            ':username'       => $data['username'],
+            ':password'       => password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]),
+            ':role'           => $data['role'] ?? 'staff',
+            ':email'          => $data['email'] ?? null,
+            ':contact_number' => $data['contact_number'] ?? null,
         ]);
         return (int) $this->db->lastInsertId();
     }

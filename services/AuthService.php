@@ -22,10 +22,10 @@ class AuthService {
     public function register(array $data): array {
         $this->validateUserData($data, isNew: true);
 
-        // Registration only allows viewer or staff roles — not admin
+        // Registration only allows viewer, staff, or manager roles — not admin
         $role = $data['role'] ?? 'viewer';
-        if (!in_array($role, ['viewer', 'staff'])) {
-            throw new InvalidArgumentException('Self-registration only allows viewer or staff roles');
+        if (!in_array($role, ['viewer', 'staff', 'manager'])) {
+            throw new InvalidArgumentException('Self-registration only allows viewer, staff, or manager roles');
         }
         $data['role'] = $role;
 
@@ -33,7 +33,17 @@ class AuthService {
             throw new InvalidArgumentException('Username already taken');
         }
 
-        $id = $this->model->create($data);
+        // Carry optional fields through
+        $createData = [
+            'name'           => $data['name'],
+            'username'       => $data['username'],
+            'password'       => $data['password'],
+            'role'           => $data['role'],
+            'email'          => $data['email'] ?? null,
+            'contact_number' => $data['contact_number'] ?? null,
+        ];
+
+        $id = $this->model->create($createData);
         $user = $this->model->findById($id);
         unset($user['password']);
         return $user;
@@ -71,10 +81,12 @@ class AuthService {
         }
 
         $fields = array_filter([
-            'name'     => $data['name']     ?? null,
-            'username' => $data['username'] ?? null,
-            'role'     => $data['role']     ?? null,
-            'password' => !empty($data['password']) ? $data['password'] : null,
+            'name'           => $data['name']           ?? null,
+            'username'       => $data['username']       ?? null,
+            'role'           => $data['role']           ?? null,
+            'email'          => array_key_exists('email', $data) ? ($data['email'] ?: null) : null,
+            'contact_number' => array_key_exists('contact_number', $data) ? ($data['contact_number'] ?: null) : null,
+            'password'       => !empty($data['password']) ? $data['password'] : null,
         ], fn($v) => $v !== null);
 
         if (empty($fields)) throw new InvalidArgumentException('No fields to update');
@@ -98,8 +110,8 @@ class AuthService {
             if (empty($data['username'])) throw new InvalidArgumentException('Username is required');
             if (empty($data['password'])) throw new InvalidArgumentException('Password is required');
         }
-        if (isset($data['role']) && !in_array($data['role'], ['admin', 'staff', 'viewer'])) {
-            throw new InvalidArgumentException('Role must be admin, staff, or viewer');
+        if (isset($data['role']) && !in_array($data['role'], ['admin', 'staff', 'viewer', 'manager'])) {
+            throw new InvalidArgumentException('Role must be admin, staff, viewer, or manager');
         }
         if (isset($data['username']) && strlen($data['username']) < 3) {
             throw new InvalidArgumentException('Username must be at least 3 characters');

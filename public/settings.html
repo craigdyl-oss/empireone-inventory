@@ -427,9 +427,9 @@
 
 <div id="toast-container"></div>
 <script src="js/api.js?v=24"></script>
-<script src="js/auth.js?v=5"></script>
+<script src="js/auth.js?v=6"></script>
 <script src="js/toast.js?v=2"></script>
-<script src="js/sidebar.js?v=61"></script>
+<script src="js/sidebar.js?v=64"></script>
 <script>
 let currentUser = null;
 
@@ -442,7 +442,7 @@ let currentUser = null;
   // Populate account section
   document.getElementById('acc-name').textContent     = user.name;
   document.getElementById('acc-username').textContent = user.username;
-  const roleLabels = { admin:'Administrator', staff:'HR · Staff', viewer:'TL · Staff' };
+  const roleLabels = { admin:'Admin', manager:'Manager', staff:'Staff', viewer:'Supervisor' };
   document.getElementById('acc-role').textContent = roleLabels[user.role] || user.role;
   document.getElementById('topbar-sub').textContent =
     'Logged in as ' + user.name + ' \u00b7 ' + (roleLabels[user.role] || user.role);

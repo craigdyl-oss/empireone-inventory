@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/theme.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Requests — EmpireOne</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0e1a;--bg2:#0f1729;--bg3:#162040;
+      --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+      --text:#e8eaf0;--muted:#6b7080;--muted2:#9aa0b2;
+      --blue:#29b6e8;--blue-dim:rgba(41,182,232,0.12);
+      --green:#3ecf8e;--green-dim:rgba(62,207,142,0.12);
+      --red:#f45b69;--red-dim:rgba(244,91,105,0.12);
+      --amber:#f5a623;--amber-dim:rgba(245,166,35,0.12);
+      --purple:#9b73f7;--purple-dim:rgba(155,115,247,0.15);
+      --radius:14px;--radius-sm:8px;
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+    /* ── Top nav ── */
+    .topnav{background:var(--bg2);border-bottom:1px solid var(--border2);padding:0 40px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+    .brand{display:flex;align-items:baseline;gap:0;text-decoration:none;}
+    .brand-e{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;}
+    .brand-one{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--blue);}
+    .brand-sep{width:1px;height:20px;background:var(--border2);margin:0 16px;}
+    .nav-title{font-size:15px;font-weight:600;color:var(--muted2);}
+    .nav-right{display:flex;align-items:center;gap:12px;}
+    .notif-btn{position:relative;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;font-size:16px;transition:all .15s;}
+    .notif-btn:hover{border-color:var(--blue);}
+    .notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:20px;padding:1px 5px;min-width:16px;text-align:center;display:none;}
+    .notif-badge.show{display:block;}
+    .user-chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 12px;font-size:13px;}
+    .user-av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;}
+    .btn-logout{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);padding:6px 12px;font-size:13px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+    .btn-logout:hover{border-color:var(--red);color:var(--red);}
+    /* ── Main ── */
+    .main{flex:1;padding:36px 40px 60px;max-width:1200px;width:100%;margin:0 auto;}
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px;}
+    .page-header h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-0.5px;}
+    .page-sub{font-size:14px;color:var(--muted);margin-top:4px;}
+    /* ── Stat cards ── */
+    .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+    .stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;}
+    .stat-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+    .stat-value{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1;letter-spacing:-1px;}
+    .stat-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+    .stat-card.blue .stat-label{color:var(--blue)}.stat-card.blue .stat-value{color:var(--blue)}
+    .stat-card.amber .stat-label{color:var(--amber)}.stat-card.amber .stat-value{color:var(--amber)}
+    .stat-card.green .stat-label{color:var(--green)}.stat-card.green .stat-value{color:var(--green)}
+    .stat-card.red .stat-label{color:var(--red)}.stat-card.red .stat-value{color:var(--red)}
+    /* ── Filter toolbar ── */
+    .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .search-wrap{flex:1;position:relative;min-width:200px;max-width:380px;}
+    .search-wrap input{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px 10px 38px;outline:none;transition:border-color .15s;}
+    .search-wrap input::placeholder{color:var(--muted);}
+    .search-wrap input:focus{border-color:var(--blue);}
+    .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;}
+    .filter-sel{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:13px;padding:10px 12px;outline:none;cursor:pointer;}
+    .filter-sel:focus{border-color:var(--blue);}
+    /* ── Table card ── */
+    .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:28px;}
+    .card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+    .card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;}
+    thead th{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:12px 16px;text-align:left;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);white-space:nowrap;}
+    tbody td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+    tbody tr:last-child td{border-bottom:none;}
+    tbody tr:hover td{background:rgba(255,255,255,0.02);}
+    .empty-state{text-align:center;padding:48px 20px;color:var(--muted);}
+    /* ── Badges ── */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+    .badge-pending{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,166,35,.25);}
+    .badge-approved{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,.25);}
+    .badge-declined{background:var(--red-dim);color:var(--red);border:1px solid rgba(244,91,105,.25);}
+    .priority-low{color:var(--muted2);}
+    .priority-medium{color:var(--blue);}
+    .priority-high{color:var(--amber);}
+    .priority-urgent{color:var(--red);font-weight:700;}
+    /* ── Buttons ── */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid var(--border2);background:transparent;color:var(--muted2);}
+    .btn:hover{background:var(--bg3);color:var(--text);}
+    .btn-primary{background:var(--blue);color:#fff;border-color:var(--blue);}
+    .btn-primary:hover{background:#5ac8ef;}
+    .btn-sm{padding:5px 11px;font-size:12px;}
+    .btn-cancel{background:var(--red-dim);color:var(--red);border:1px solid rgba(244,91,105,.3);}
+    .btn-cancel:hover{background:var(--red);color:#fff;}
+    /* ── Modal ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:20px;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);width:100%;max-width:620px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.6);animation:mIn .2s ease;}
+    @keyframes mIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-bottom:1px solid var(--border);}
+    .modal-header h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+    .modal-close{background:var(--bg3);border:1px solid var(--border2);color:var(--muted2);width:30px;height:30px;border-radius:6px;font-size:18px;cursor:pointer;display:grid;place-items:center;}
+    .modal-close:hover{color:var(--text);}
+    .form-body{padding:24px 26px;display:flex;flex-direction:column;gap:14px;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .form-group{display:flex;flex-direction:column;gap:5px;}
+    .form-group label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted2);}
+    .form-group input,.form-group select,.form-group textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 13px;outline:none;transition:border-color .15s;width:100%;}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);}
+    .form-group select{cursor:pointer;}.form-group select option{background:var(--bg3);}
+    .form-group textarea{min-height:80px;resize:vertical;line-height:1.5;}
+    .form-group input[type=file]{padding:8px 13px;font-size:13px;color:var(--muted2);}
+    .form-actions{display:flex;gap:10px;padding:16px 26px 22px;border-top:1px solid var(--border);}
+    /* Ticket ID chip */
+    .ticket-chip{font-family:'DM Mono',monospace;font-size:12px;color:var(--blue);background:var(--blue-dim);border:1px solid rgba(41,182,232,.25);border-radius:6px;padding:3px 9px;}
+    /* View detail rows */
+    .detail-table{display:flex;flex-direction:column;}
+    .detail-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+    .detail-row:last-child{border-bottom:none;}
+    .detail-key{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;min-width:130px;padding-top:1px;}
+    .detail-val{font-size:14px;color:var(--text);flex:1;line-height:1.5;}
+    /* Toast */
+    #toast-container{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:999;}
+    .toast{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 18px;font-size:13px;color:var(--text);animation:slideUp .25s ease;box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:320px;}
+    .toast.success{border-color:var(--green);color:var(--green);}
+    .toast.error{border-color:var(--red);color:var(--red);}
+    @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    /* Notif panel */
+    .notif-panel{position:absolute;top:44px;right:0;width:340px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);box-shadow:0 16px 48px rgba(0,0,0,.5);z-index:300;display:none;overflow:hidden;}
+    .notif-panel.open{display:block;}
+    .notif-panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);}
+    .notif-panel-header span{font-size:13px;font-weight:700;}
+    .notif-mark-read{font-size:12px;color:var(--blue);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;}
+    .notif-list{max-height:320px;overflow-y:auto;}
+    .notif-item{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.5;cursor:pointer;transition:background .15s;}
+    .notif-item:hover{background:var(--bg3);}
+    .notif-item.unread{background:rgba(41,182,232,.06);}
+    .notif-item .notif-time{font-size:11px;color:var(--muted);margin-top:3px;}
+    .notif-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px;}
+    @media(max-width:700px){.stat-grid{grid-template-columns:1fr 1fr;}.form-grid{grid-template-columns:1fr;}.main{padding:24px 16px 48px;}.topnav{padding:0 16px;}}
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div style="display:flex;align-items:center;gap:0;">
+    <a href="request-dashboard.html" class="brand">
+      <span class="brand-e">Empire</span><span class="brand-one">One</span>
+    </a>
+    <div class="brand-sep"></div>
+    <span class="nav-title">Asset Requests</span>
+  </div>
+  <div class="nav-right">
+    <div style="position:relative;">
+      <div class="notif-btn" id="notif-btn" title="Notifications">🔔<span class="notif-badge" id="notif-badge"></span></div>
+      <div class="notif-panel" id="notif-panel">
+        <div class="notif-panel-header">
+          <span>Notifications</span>
+          <button class="notif-mark-read" id="notif-mark-read">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notif-list"><div class="notif-empty">No notifications</div></div>
+      </div>
+    </div>
+    <div class="user-chip"><div class="user-av" id="user-av">U</div><span id="user-name-chip">User</span></div>
+    <button class="btn-logout" id="logout-btn">Sign out</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <div>
+      <h1>My Asset Requests</h1>
+      <div class="page-sub" id="page-sub">Track your submitted requests</div>
+    </div>
+    <button class="btn btn-primary" id="new-request-btn">+ New Request</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card blue"><div class="stat-label">📋 Total</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">all requests</div></div>
+    <div class="stat-card amber"><div class="stat-label">⏳ Pending</div><div class="stat-value" id="stat-pending">—</div><div class="stat-sub">awaiting review</div></div>
+    <div class="stat-card green"><div class="stat-label">✅ Approved</div><div class="stat-value" id="stat-approved">—</div><div class="stat-sub">fulfilled</div></div>
+    <div class="stat-card red"><div class="stat-label">❌ Declined</div><div class="stat-value" id="stat-declined">—</div><div class="stat-sub">not approved</div></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search" placeholder="Search ticket, asset, reason..." oninput="filterRequests()" />
+    </div>
+    <select class="filter-sel" id="filter-status" onchange="filterRequests()">
+      <option value="">All Statuses</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="declined">Declined</option>
+    </select>
+    <select class="filter-sel" id="filter-priority" onchange="filterRequests()">
+      <option value="">All Priorities</option>
+      <option value="urgent">Urgent</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Request History</span>
+      <span id="req-count" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Ticket ID</th><th>Asset Requested</th><th>Qty</th>
+          <th>Priority</th><th>Date Needed</th><th>Submitted</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="req-table"><tr><td colspan="8"><div class="empty-state">Loading…</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- New Request Modal -->
+<div class="modal-overlay" id="req-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="req-modal-title">New Asset Request</h3>
+      <button class="modal-close" onclick="closeReqModal()">×</button>
+    </div>
+    <div class="form-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Requestor Name *</label>
+          <input id="f-name" type="text" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input id="f-dept" type="text" placeholder="e.g. HR, Operations" />
+        </div>
+        <div class="form-group">
+          <label>Position</label>
+          <input id="f-pos" type="text" placeholder="e.g. Team Leader" />
+        </div>
+        <div class="form-group">
+          <label>Asset Type *</label>
+          <select id="f-asset-type">
+            <option value="">— Select asset —</option>
+            <option>Headset</option><option>Mouse</option><option>Keyboard</option>
+            <option>Monitor</option><option>Laptop</option><option>Webcam</option>
+            <option>Office Chair</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="f-category">
+            <option value="">— Select —</option>
+            <option>Computer Peripherals</option><option>Computing</option>
+            <option>Furniture</option><option>Audio/Video</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity *</label>
+          <input id="f-qty" type="number" min="1" value="1" />
+        </div>
+        <div class="form-group">
+          <label>Priority *</label>
+          <select id="f-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">🔴 Urgent</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date Needed</label>
+          <input id="f-date" type="date" />
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Reason for Request *</label>
+          <textarea id="f-reason" placeholder="Explain why this asset is needed..."></textarea>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Additional Notes</label>
+          <textarea id="f-notes" placeholder="Optional notes..." style="min-height:60px;"></textarea>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label>Attachment (optional)</label>
+          <input id="f-file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="req-submit-btn" onclick="submitRequest()">Submit Request</button>
+      <button class="btn" onclick="closeReqModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Request Modal -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="view-modal-title">Request Details</h3>
+      <button class="modal-close" onclick="document.getElementById('view-modal').classList.remove('open')">×</button>
+    </div>
+    <div style="padding:0 26px 10px;">
+      <div class="detail-table" id="view-detail-table"></div>
+    </div>
+    <div class="form-actions" id="view-modal-footer">
+      <button class="btn btn-primary" onclick="document.getElementById('view-modal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/api.js?v=5"></script>
+<script src="js/auth.js?v=3"></script>
+<script src="js/toast.js?v=2"></script>
+<script>
+let currentUser = null;
+let allRequests = [];
+
+(async () => {
+  currentUser = await auth.requireAuth();
+  if (!currentUser) return;
+  // Only allow hr, tl — redirect others to main app
+  if (!['hr','tl','admin'].includes(currentUser.role)) {
+    window.location.href = 'index.html'; return;
+  }
+  document.getElementById('user-name-chip').textContent = currentUser.name;
+  document.getElementById('user-av').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('page-sub').textContent = currentUser.role.toUpperCase() + ' · ' + currentUser.name;
+  // Pre-fill requestor name
+  document.getElementById('f-name').value = currentUser.name;
+  await Promise.all([loadRequests(), loadStats(), loadNotifs()]);
+})();
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+function fmtDate(d) { return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—'; }
+function fmtDT(d) { return d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'; }
+
+async function loadRequests() {
+  try {
+    const res = await api.getAssetRequests();
+    allRequests = res.data || [];
+    filterRequests();
+  } catch(e) { showToast(e.message,'error'); }
+}
+
+async function loadStats() {
+  try {
+    const res = await api.getAssetRequestStats();
+    const s   = res.data;
+    document.getElementById('stat-total').textContent    = s.total    || 0;
+    document.getElementById('stat-pending').textContent  = s.pending  || 0;
+    document.getElementById('stat-approved').textContent = s.approved || 0;
+    document.getElementById('stat-declined').textContent = s.declined || 0;
+  } catch(_) {}
+}
+
+async function loadNotifs() {
+  try {
+    const [cRes, nRes] = await Promise.all([api.getNotifCount(), api.getNotifications()]);
+    const count = cRes.data.count || 0;
+    const badge = document.getElementById('notif-badge');
+    badge.textContent = count > 0 ? count : '';
+    badge.classList.toggle('show', count > 0);
+
+    const list   = document.getElementById('notif-list');
+    const notifs = nRes.data || [];
+    if (!notifs.length) { list.innerHTML = '<div class="notif-empty">No notifications</div>'; return; }
+    list.innerHTML = notifs.map(n =>
+      '<div class="notif-item' + (n.read_status == 0 ? ' unread' : '') + '">' +
+        esc(n.message) +
+        '<div class="notif-time">' + fmtDT(n.created_at) + '</div>' +
+      '</div>'
+    ).join('');
+  } catch(_) {}
+}
+
+document.getElementById('notif-btn').addEventListener('click', () => {
+  document.getElementById('notif-panel').classList.toggle('open');
+});
+document.getElementById('notif-mark-read').addEventListener('click', async () => {
+  await api.markNotifsRead();
+  document.getElementById('notif-badge').classList.remove('show');
+  document.getElementById('notif-badge').textContent = '';
+  document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#notif-btn') && !e.target.closest('#notif-panel'))
+    document.getElementById('notif-panel').classList.remove('open');
+});
+
+function filterRequests() {
+  const q     = document.getElementById('search').value.toLowerCase();
+  const stat  = document.getElementById('filter-status').value;
+  const prio  = document.getElementById('filter-priority').value;
+  let data = allRequests;
+  if (q)    data = data.filter(r => (r.ticket_number+r.asset_type+r.reason+r.requestor_name).toLowerCase().includes(q));
+  if (stat) data = data.filter(r => r.status === stat);
+  if (prio) data = data.filter(r => r.priority === prio);
+  renderTable(data);
+}
+
+const prioLabel = { low:'Low', medium:'Medium', high:'High', urgent:'🔴 Urgent' };
+const prioClass = { low:'priority-low', medium:'priority-medium', high:'priority-high', urgent:'priority-urgent' };
+
+function renderTable(data) {
+  const tbody = document.getElementById('req-table');
+  document.getElementById('req-count').textContent = data.length + ' request' + (data.length !== 1 ? 's' : '');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">No requests found.</div></td></tr>'; return;
+  }
+  tbody.innerHTML = data.map(r => {
+    const badge      = `<span class="badge badge-${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span>`;
+    const cancelBtn  = r.status === 'pending'
+      ? '<button class="btn btn-sm btn-cancel" data-cancel="' + r.id + '" data-ticket="' + esc(r.ticket_number) + '">Cancel</button>'
+      : '';
+    return '<tr>' +
+      '<td><span class="ticket-chip">' + esc(r.ticket_number) + '</span></td>' +
+      '<td style="font-weight:500;">' + esc(r.asset_type) + (r.asset_category ? '<br><span style="font-size:11px;color:var(--muted2);">' + esc(r.asset_category) + '</span>' : '') + '</td>' +
+      '<td style="font-family:\'DM Mono\',monospace;font-size:13px;">' + esc(r.quantity) + '</td>' +
+      '<td><span class="' + prioClass[r.priority] + '">' + prioLabel[r.priority] + '</span></td>' +
+      '<td style="font-size:13px;color:var(--muted2);">' + fmtDate(r.date_needed) + '</td>' +
+      '<td style="font-size:13px;color:var(--muted2);">' + fmtDate(r.created_at) + '</td>' +
+      '<td>' + badge + '</td>' +
+      '<td><div style="display:flex;gap:6px;">' +
+        '<button class="btn btn-sm" data-view="' + r.id + '">View</button>' +
+        cancelBtn +
+      '</div></td>' +
+    '</tr>';
+  }).join('');
+  tbody.querySelectorAll('[data-view]').forEach(btn =>
+    btn.addEventListener('click', function() { viewRequest(parseInt(this.dataset.view)); })
+  );
+  tbody.querySelectorAll('[data-cancel]').forEach(btn =>
+    btn.addEventListener('click', function() { cancelRequest(parseInt(this.dataset.cancel), this.dataset.ticket); })
+  );
+}
+
+function viewRequest(id) {
+  const r = allRequests.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('view-modal-title').textContent = r.ticket_number;
+  const badge = `<span class="badge badge-${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span>`;
+  const rows = [
+    ['Ticket ID',    '<span class="ticket-chip">' + esc(r.ticket_number) + '</span>'],
+    ['Status',       badge],
+    ['Asset',        esc(r.asset_type) + (r.asset_category ? ' · ' + esc(r.asset_category) : '')],
+    ['Quantity',     esc(r.quantity)],
+    ['Priority',     '<span class="' + prioClass[r.priority] + '">' + prioLabel[r.priority] + '</span>'],
+    ['Department',   esc(r.department || '—')],
+    ['Position',     esc(r.position || '—')],
+    ['Reason',       esc(r.reason)],
+    ['Date Needed',  fmtDate(r.date_needed)],
+    ['Submitted',    fmtDT(r.created_at)],
+    ['Notes',        esc(r.notes || '—')],
+    ['Admin Notes',  r.admin_notes ? '<span style="color:var(--amber);">' + esc(r.admin_notes) + '</span>' : '—'],
+    ['Approved By',  r.approved_by ? esc(r.approved_by) + ' on ' + fmtDT(r.approved_at) : '—'],
+    ['Qty Approved', r.qty_approved ?? '—'],
+  ];
+  document.getElementById('view-detail-table').innerHTML = rows.map(([k,v]) =>
+    '<div class="detail-row"><div class="detail-key">' + k + '</div><div class="detail-val">' + v + '</div></div>'
+  ).join('');
+
+  // Add Cancel button in the modal footer only if still pending
+  const modalFooter = document.getElementById('view-modal-footer');
+  if (r.status === 'pending') {
+    modalFooter.innerHTML =
+      '<button class="btn btn-cancel" onclick="cancelRequest(' + r.id + ',\'' + esc(r.ticket_number) + '\')">Cancel Request</button>' +
+      '<button class="btn" onclick="document.getElementById(\'view-modal\').classList.remove(\'open\')">Close</button>';
+  } else {
+    modalFooter.innerHTML =
+      '<button class="btn btn-primary" onclick="document.getElementById(\'view-modal\').classList.remove(\'open\')">Close</button>';
+  }
+
+  document.getElementById('view-modal').classList.add('open');
+}
+
+document.getElementById('new-request-btn').addEventListener('click', () => {
+  document.getElementById('req-modal').classList.add('open');
+});
+
+function closeReqModal() { document.getElementById('req-modal').classList.remove('open'); }
+
+async function submitRequest() {
+  const name     = document.getElementById('f-name').value.trim();
+  const assetType= document.getElementById('f-asset-type').value;
+  const reason   = document.getElementById('f-reason').value.trim();
+  if (!name)      { showToast('Enter your name','error'); return; }
+  if (!assetType) { showToast('Select an asset type','error'); return; }
+  if (!reason)    { showToast('Provide a reason','error'); return; }
+
+  const fd = new FormData();
+  fd.append('requestor_name', name);
+  fd.append('department',     document.getElementById('f-dept').value.trim());
+  fd.append('position',       document.getElementById('f-pos').value.trim());
+  fd.append('asset_type',     assetType);
+  fd.append('asset_category', document.getElementById('f-category').value);
+  fd.append('quantity',       document.getElementById('f-qty').value);
+  fd.append('priority',       document.getElementById('f-priority').value);
+  fd.append('date_needed',    document.getElementById('f-date').value || '');
+  fd.append('reason',         reason);
+  fd.append('notes',          document.getElementById('f-notes').value.trim());
+  const file = document.getElementById('f-file').files[0];
+  if (file) fd.append('attachment', file);
+
+  const btn = document.getElementById('req-submit-btn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    await api.createAssetRequest(fd);
+    showToast('Request submitted successfully!', 'success');
+    closeReqModal();
+    await Promise.all([loadRequests(), loadStats(), loadNotifs()]);
+  } catch(e) { showToast(e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Submit Request'; }
+}
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  if (!confirm('Sign out?')) return;
+  await auth.logout();
+});
+
+async function cancelRequest(id, ticket) {
+  if (!confirm('Cancel request ' + ticket + '? This cannot be undone.')) return;
+  try {
+    await api.deleteAssetRequest(id);
+    showToast('Request ' + ticket + ' cancelled.', 'success');
+    document.getElementById('view-modal').classList.remove('open');
+    await Promise.all([loadRequests(), loadStats()]);
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o =>
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); })
+);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+</script>
+</body>
+</html>

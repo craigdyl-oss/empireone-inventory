@@ -1,0 +1,909 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Assignees â€” Inventory System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f14; --bg2: #13161e; --bg3: #1a1e28;
+      --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+      --text: #e8eaf0; --muted: #6b7080; --muted2: #9aa0b2;
+      --blue: #4f8ef7; --blue-dim: rgba(79,142,247,0.12);
+      --green: #3ecf8e; --green-dim: rgba(62,207,142,0.12);
+      --red: #f45b69; --red-dim: rgba(244,91,105,0.12);
+      --amber: #f5a623; --amber-dim: rgba(245,166,35,0.12);
+      --radius: 14px; --radius-sm: 8px; --sidebar-w: 260px;
+    }
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 16px;
+    }
+
+    /* Layout */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      min-height: 100vh;
+    }
+
+    /* Assignee List Panel */
+    .assignee-panel {
+      width: 280px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg2);
+    }
+    .panel-header {
+      padding: 28px 20px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .panel-header h2 {
+      font-family: "Syne", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted2);
+    }
+    .panel-count { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .assignee-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+    }
+    .assignee-list::-webkit-scrollbar { width: 4px; }
+    .assignee-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+    .assignee-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 2px;
+    }
+    .assignee-item:hover { background: rgba(255,255,255,0.05); }
+    .assignee-item.active { background: rgba(79,142,247,0.14); }
+    .assignee-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .assignee-info { flex: 1; min-width: 0; }
+    .assignee-name {
+      font-size: 14px; font-weight: 500; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .assignee-station {
+      font-size: 12px; color: var(--muted); margin-top: 1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .assignee-badge {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+      font-size: 11px; font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+    .assignee-item.active .assignee-badge {
+      background: rgba(79,142,247,0.18);
+      border-color: rgba(79,142,247,0.3);
+      color: var(--blue);
+    }
+    .panel-footer {
+      padding: 14px 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Detail Panel */
+    .detail-panel { flex: 1; overflow-y: auto; padding: 32px 40px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 20px; border-radius: var(--radius-sm);
+      font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s; border: none;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #6b9ef8; }
+    .btn-ghost { background: transparent; color: var(--muted2); border: 1px solid var(--border2); }
+    .btn-ghost:hover { background: var(--bg3); color: var(--text); }
+    .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(244,91,105,0.25); }
+    .btn-danger:hover { background: rgba(244,91,105,0.2); }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+    .btn-add-assignee {
+      background: rgba(79,142,247,0.1); color: var(--blue);
+      border: 1px solid rgba(79,142,247,0.2);
+      width: 100%; justify-content: center;
+      border-radius: 8px; padding: 10px; font-size: 13px;
+    }
+    .btn-add-assignee:hover { background: rgba(79,142,247,0.18); }
+
+    /* Detail Header */
+    .detail-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .detail-header-left { display: flex; align-items: center; gap: 20px; }
+    .detail-avatar-lg {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 22px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .detail-name {
+      font-family: "Syne", sans-serif; font-size: 26px;
+      font-weight: 800; letter-spacing: -0.5px;
+    }
+    .detail-station { font-size: 14px; color: var(--muted2); margin-top: 4px; }
+    .detail-meta { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+    .detail-meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+    .detail-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Assets Section */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title { font-family: "Syne", sans-serif; font-size: 16px; font-weight: 700; }
+
+    /* Asset Row */
+    .asset-row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px;
+      margin-bottom: 10px; transition: border-color 0.15s;
+    }
+    .asset-row:hover { border-color: var(--border2); }
+    .asset-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--bg3); border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--muted2); flex-shrink: 0;
+    }
+    .asset-info { flex: 1; min-width: 0; }
+    .asset-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .asset-sku { font-family: "DM Mono", monospace; font-size: 11px; color: var(--muted2); margin-top: 2px; }
+    .asset-category { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .asset-row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .badge-working { background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.25); }
+    .badge-damaged { background: var(--red-dim); color: var(--red); border: 1px solid rgba(244,91,105,0.25); }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 64px 20px; color: var(--muted); }
+    .empty-state .empty-icon { margin-bottom: 12px; opacity: 0.4; }
+    .empty-state h3 {
+      font-family: "Syne", sans-serif; font-size: 18px; font-weight: 700;
+      color: var(--muted2); margin-bottom: 6px;
+    }
+    .empty-state p { font-size: 13px; line-height: 1.6; }
+
+    /* Modals */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+      z-index: 200; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: var(--radius); width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+      animation: modalIn 0.2s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal::-webkit-scrollbar { width: 4px; }
+    .modal::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 26px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-family: "Syne", sans-serif; font-size: 17px; font-weight: 700; }
+    .modal-close {
+      background: var(--bg3); border: 1px solid var(--border2);
+      color: var(--muted2); width: 28px; height: 28px;
+      border-radius: 6px; font-size: 17px; cursor: pointer;
+      display: grid; place-items: center; transition: all 0.15s;
+    }
+    .modal-close:hover { color: var(--text); background: var(--border2); }
+    .modal-form-body { padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-actions {
+      display: flex; gap: 10px;
+      padding: 18px 26px 24px; border-top: 1px solid var(--border);
+    }
+
+    /* Form */
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+      text-transform: uppercase; color: var(--muted2);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: "DM Sans", sans-serif; font-size: 14px;
+      padding: 10px 13px; outline: none; transition: border-color 0.15s; width: 100%;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--muted); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--blue); }
+    .form-group select { cursor: pointer; }
+    .form-group select option { background: var(--bg3); }
+    .form-group select:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Asset Search Results */
+    .asset-results {
+      margin-top: 4px; background: var(--bg3);
+      border: 1px solid var(--border2); border-radius: var(--radius-sm); overflow: hidden;
+    }
+    .asset-result-item {
+      display: flex; flex-direction: column; padding: 9px 12px;
+      cursor: pointer; transition: background 0.12s;
+      border-bottom: 1px solid var(--border);
+    }
+    .asset-result-item:last-child { border-bottom: none; }
+    .asset-result-item:hover { background: rgba(79,142,247,0.1); }
+    .asset-result-name { font-size: 13px; font-weight: 500; color: var(--text); }
+    .asset-result-sku { font-family: "DM Mono", monospace; font-size: 11px; color: var(--blue); margin-top: 2px; }
+    .asset-result-empty { padding: 9px 12px; font-size: 13px; color: var(--muted); font-style: italic; }
+    .asset-selected-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 6px; background: rgba(79,142,247,0.12);
+      border: 1px solid rgba(79,142,247,0.25); border-radius: 6px;
+      padding: 7px 10px; font-size: 13px; color: var(--blue);
+    }
+    .asset-selected-pill button {
+      background: none; border: none; color: var(--muted2);
+      cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px;
+    }
+    .asset-selected-pill button:hover { color: var(--red); }
+
+    /* Toast */
+    #toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 999;
+    }
+    .toast {
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: var(--radius-sm); padding: 12px 18px;
+      font-size: 13px; color: var(--text);
+      animation: slideUp 0.25s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4); max-width: 320px;
+    }
+    .toast.error   { border-color: var(--red);   color: var(--red); }
+    .toast.success { border-color: var(--green);  color: var(--green); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<aside class="sidebar"></aside>
+<div class="main">
+
+  <!-- LEFT: Assignee List Panel -->
+  <div class="assignee-panel">
+    <div class="panel-header">
+      <h2>Assignees</h2>
+      <div class="panel-count" id="panel-count">Loading...</div>
+    </div>
+    <div class="assignee-list" id="assignee-list">
+      <div style="padding:20px 12px;color:var(--muted);font-size:13px;">Loading...</div>
+    </div>
+    <div class="panel-footer">
+      <button class="btn btn-add-assignee" onclick="openAddModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add assignee
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Detail Panel -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <h3>Select an assignee</h3>
+      <p>Choose someone from the list on the left<br>to view their assigned assets.</p>
+    </div>
+    <div id="detail-content" style="display:none;"></div>
+  </div>
+
+</div>
+
+<!-- MODAL: Add Assignee -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Assignee</h3>
+      <button class="modal-close" onclick="closeModal('add-modal')">&times;</button>
+    </div>
+    <div class="modal-form-body">
+      <div class="form-group">
+        <label for="add-name">Full Name</label>
+        <input id="add-name" type="text" placeholder="e.g. Maria Santos" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label for="add-station">Station / Location</label>
+        <input id="add-station" type="text" placeholder="e.g. IT Department, Room 204" autocomplete="off" />
+      </div>
+      <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+      <div class="form-group">
+        <label for="add-category">Category</label>
+        <select id="add-category" onchange="onAddCategoryChange()">
+          <option value="">â€” Select category â€”</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="add-asset-search">Asset (Serial Number)</label>
+        <input id="add-asset-search" type="text" placeholder="Select a category first..." autocomplete="off" oninput="onAddAssetSearch()" disabled />
+        <div id="add-asset-results" style="display:none;"></div>
+        <input type="hidden" id="add-asset-id" />
+      </div>
+      <div class="form-group">
+        <label for="add-due">Due Back (optional)</label>
+        <input id="add-due" type="date" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitAddAssignee()">Assign Asset</button>
+      <button class="btn btn-ghost" onclick="closeModal('add-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Assignee -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Assignee</h3>
+      <button class="modal-close" onclick="closeModal('edit-modal')">&times;</button>
+    </div>
+    <div class="modal-form-body">
+      <div class="form-group">
+        <label for="edit-name">Full Name</label>
+        <input id="edit-name" type="text" placeholder="Full name" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label for="edit-station">Station / Location</label>
+        <input id="edit-station" type="text" placeholder="e.g. IT Department" autocomplete="off" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitEditAssignee()">Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal('edit-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Assign Asset -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="assign-modal-title">Assign Asset</h3>
+      <button class="modal-close" onclick="closeModal('assign-modal')">&times;</button>
+    </div>
+    <div class="modal-form-body">
+      <div class="form-group">
+        <label for="assign-category">Category</label>
+        <select id="assign-category" onchange="onAssignCategoryChange()">
+          <option value="">â€” Select category â€”</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="assign-asset-search">Asset (Serial Number)</label>
+        <input id="assign-asset-search" type="text" placeholder="Select a category first..." autocomplete="off" oninput="onAssignAssetSearch()" disabled />
+        <div id="assign-asset-results" style="display:none;"></div>
+        <input type="hidden" id="assign-asset-id" />
+      </div>
+      <div class="form-group">
+        <label for="assign-due">Due Back (optional)</label>
+        <input id="assign-due" type="date" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitAssignAsset()">Assign Asset</button>
+      <button class="btn btn-ghost" onclick="closeModal('assign-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/api.js?v=2"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="js/toast.js?v=2"></script>
+<script src="js/sidebar.js?v=4"></script>
+
+<script>
+let allAssignees  = [];
+let allProducts   = [];
+let allCategories = [];
+let selectedName  = null;
+let currentUser   = null;
+
+(async () => {
+  const user = await auth.requireAuth();
+  if (!user) return;
+  auth.renderUserInfo();
+  currentUser = user;
+  await loadPage();
+})();
+
+/* â”€â”€ Utilities â”€â”€ */
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s != null ? s : '';
+  return d.innerHTML;
+}
+
+function avatarColor(name) {
+  const colors = ['#4f8ef7','#3ecf8e','#f5a623','#9b73f7','#f45b69','#06b6d4'];
+  let h = 0;
+  for (let i = 0; i < name.length; i++) {
+    h = name.charCodeAt(i) + ((h << 5) - h);
+  }
+  return colors[Math.abs(h) % colors.length];
+}
+
+function initials(name) {
+  return name.trim().split(/\s+/).map(function(w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+}
+
+/* â”€â”€ Load Page â”€â”€ */
+async function loadPage() {
+  try {
+    const results = await Promise.all([
+      api.getAssignees(),
+      api.getProducts(),
+      api.getCategories()
+    ]);
+    allAssignees  = results[0];
+    allProducts   = results[1].data;
+    allCategories = results[2].data;
+    renderAssigneeList();
+    populateCategoryDropdowns();
+    if (selectedName) {
+      const found = allAssignees.find(function(a) { return a.name === selectedName; });
+      if (found) {
+        renderDetail(found);
+      } else {
+        selectedName = null;
+        showEmptyState();
+      }
+    }
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+/* â”€â”€ Assignee List â”€â”€ */
+function renderAssigneeList() {
+  const list  = document.getElementById('assignee-list');
+  const count = document.getElementById('panel-count');
+  count.textContent = allAssignees.length === 1 ? '1 person' : (allAssignees.length + ' people');
+
+  if (!allAssignees.length) {
+    list.innerHTML = '<div style="padding:24px 12px;text-align:center;color:var(--muted);font-size:13px;">No assignees yet.<br>Click &quot;+ Add assignee&quot; to get started.</div>';
+    return;
+  }
+
+  list.innerHTML = allAssignees.map(function(a) {
+    const color   = avatarColor(a.name);
+    const ini     = initials(a.name);
+    const active  = a.name === selectedName ? ' active' : '';
+    const station = a.station || 'No station';
+    const cnt     = a.assets ? a.assets.length : 0;
+    const nameJson = JSON.stringify(a.name);
+    return '<div class="assignee-item' + active + '" onclick="selectAssignee(' + nameJson + ')">'
+      + '<div class="assignee-avatar" style="background:' + color + '">' + esc(ini) + '</div>'
+      + '<div class="assignee-info">'
+      + '<div class="assignee-name">' + esc(a.name) + '</div>'
+      + '<div class="assignee-station">' + esc(station) + '</div>'
+      + '</div>'
+      + '<span class="assignee-badge">' + cnt + '</span>'
+      + '</div>';
+  }).join('');
+}
+
+function selectAssignee(name) {
+  selectedName = name;
+  const assignee = allAssignees.find(function(a) { return a.name === name; });
+  renderAssigneeList();
+  if (assignee) renderDetail(assignee);
+}
+
+/* â”€â”€ Detail Panel â”€â”€ */
+function showEmptyState() {
+  document.getElementById('empty-state').style.display = '';
+  document.getElementById('detail-content').style.display = 'none';
+}
+
+function renderDetail(assignee) {
+  document.getElementById('empty-state').style.display = 'none';
+  const content = document.getElementById('detail-content');
+  content.style.display = '';
+
+  const color   = avatarColor(assignee.name);
+  const ini     = initials(assignee.name);
+  const station = assignee.station || 'No station';
+  const assets  = assignee.assets || [];
+
+  const nameJson    = JSON.stringify(assignee.name);
+  const stationJson = JSON.stringify(station);
+
+  let assetRows = '';
+  if (assets.length) {
+    assetRows = assets.map(function(a) { return renderAssetRow(a); }).join('');
+  } else {
+    assetRows = '<div class="empty-state" style="padding:40px 20px;">'
+      + '<div class="empty-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>'
+      + '<h3>No assets assigned</h3>'
+      + '<p>This person has no active asset assignments.</p>'
+      + '</div>';
+  }
+
+  content.innerHTML = ''
+    + '<div class="detail-header">'
+    +   '<div class="detail-header-left">'
+    +     '<div class="detail-avatar-lg" style="background:' + color + '">' + esc(ini) + '</div>'
+    +     '<div>'
+    +       '<div class="detail-name">' + esc(assignee.name) + '</div>'
+    +       '<div class="detail-station">' + esc(station) + '</div>'
+    +       '<div class="detail-meta">'
+    +         '<div class="detail-meta-item">'
+    +           '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>'
+    +           assets.length + ' asset' + (assets.length !== 1 ? 's' : '') + ' assigned'
+    +         '</div>'
+    +       '</div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="detail-actions">'
+    +     '<button class="btn btn-ghost btn-sm" onclick="openEditModal(' + nameJson + ', ' + stationJson + ')">'
+    +       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
+    +       ' Edit'
+    +     '</button>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="section-header">'
+    +   '<div class="section-title">Assets assigned to ' + esc(assignee.name) + '</div>'
+    +   '<button class="btn btn-primary btn-sm" onclick="openAssignModal(' + nameJson + ')">'
+    +     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'
+    +     ' Assign asset'
+    +   '</button>'
+    + '</div>'
+    + '<div id="asset-list">' + assetRows + '</div>';
+}
+
+function renderAssetRow(a) {
+  const isDamaged = a.asset_status === 'damaged';
+  const badge = isDamaged
+    ? '<span class="status-badge badge-damaged">'
+        + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        + ' Damaged</span>'
+    : '<span class="status-badge badge-working">'
+        + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        + ' Working</span>';
+
+  const catLower   = (a.category_name || '').toLowerCase();
+  const isComputer = catLower.includes('computer') || catLower.includes('laptop')
+                  || catLower.includes('monitor')  || catLower.includes('desktop');
+  const icon = isComputer
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>';
+
+  return '<div class="asset-row">'
+    + '<div class="asset-icon">' + icon + '</div>'
+    + '<div class="asset-info">'
+    +   '<div class="asset-name">' + esc(a.product_name) + '</div>'
+    +   '<div class="asset-sku">SN: ' + esc(a.product_sku) + '</div>'
+    +   '<div class="asset-category">' + esc(a.category_name || 'Uncategorized') + '</div>'
+    + '</div>'
+    + '<div class="asset-row-right">'
+    +   badge
+    +   '<button class="btn btn-danger btn-sm" onclick="unassignAsset(' + a.id + ')">'
+    +     '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    +     ' Unassign'
+    +   '</button>'
+    + '</div>'
+    + '</div>';
+}
+
+/* â”€â”€ Unassign â”€â”€ */
+async function unassignAsset(id) {
+  if (!confirm('Unassign this asset?')) return;
+  try {
+    await api.returnAsset(id);
+    showToast('Asset unassigned', 'success');
+    await loadPage();
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+/* â”€â”€ Modal helpers â”€â”€ */
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(function(m) {
+      m.classList.remove('open');
+    });
+  }
+});
+
+/* â”€â”€ Category Dropdowns â”€â”€ */
+function populateCategoryDropdowns() {
+  const available = allProducts.filter(function(p) { return p.asset_status === 'available'; });
+  const catIds    = new Set(available.map(function(p) { return p.category_id; }).filter(Boolean));
+  const cats      = allCategories.filter(function(c) { return catIds.has(c.id); });
+  const opts = '<option value="">â€” Select category â€”</option>'
+    + cats.map(function(c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+  document.getElementById('add-category').innerHTML    = opts;
+  document.getElementById('assign-category').innerHTML = opts;
+}
+
+/* â”€â”€ Add Assignee Modal â”€â”€ */
+function openAddModal() {
+  document.getElementById('add-name').value    = '';
+  document.getElementById('add-station').value = '';
+  document.getElementById('add-due').value     = '';
+  resetAssetSearch('add');
+  populateCategoryDropdowns();
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(function() { document.getElementById('add-name').focus(); }, 100);
+}
+
+function onAddCategoryChange() {
+  const catId = parseInt(document.getElementById('add-category').value) || null;
+  resetAssetSearch('add');
+  if (catId) enableAssetSearch('add', catId);
+}
+
+function onAddAssetSearch() {
+  const catId = parseInt(document.getElementById('add-category').value) || null;
+  if (catId) runAssetSearch('add', catId);
+}
+
+async function submitAddAssignee() {
+  const name    = document.getElementById('add-name').value.trim();
+  const station = document.getElementById('add-station').value.trim();
+  const assetId = document.getElementById('add-asset-id').value;
+  const due     = document.getElementById('add-due').value;
+
+  if (!name)    { showToast('Name is required', 'error'); return; }
+  if (!assetId) { showToast('Please select an asset', 'error'); return; }
+
+  try {
+    await api.createAssignment({
+      product_id:    assetId,
+      assignee_name: name,
+      assigned_by:   currentUser ? currentUser.name : 'Admin',
+      due_back:      due || null,
+      notes:         station ? ('Station: ' + station) : null
+    });
+    showToast(name + ' added and asset assigned', 'success');
+    closeModal('add-modal');
+    selectedName = name;
+    await loadPage();
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+/* â”€â”€ Edit Assignee Modal â”€â”€ */
+function openEditModal(name, station) {
+  document.getElementById('edit-name').value    = name;
+  document.getElementById('edit-station').value = (station === 'No station') ? '' : station;
+  document.getElementById('edit-modal').classList.add('open');
+  setTimeout(function() { document.getElementById('edit-name').focus(); }, 100);
+}
+
+async function submitEditAssignee() {
+  const newName    = document.getElementById('edit-name').value.trim();
+  const newStation = document.getElementById('edit-station').value.trim();
+
+  if (!newName) { showToast('Name is required', 'error'); return; }
+
+  const assignee = allAssignees.find(function(a) { return a.name === selectedName; });
+  if (!assignee) return;
+
+  try {
+    const updates = assignee.assets.map(function(a) {
+      return api.updateAssignment(a.id, {
+        assignee_name: newName,
+        notes: newStation ? ('Station: ' + newStation) : (a.notes || null)
+      });
+    });
+    await Promise.all(updates);
+    showToast('Assignee updated', 'success');
+    closeModal('edit-modal');
+    selectedName = newName;
+    await loadPage();
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+/* â”€â”€ Assign Asset Modal â”€â”€ */
+function openAssignModal(name) {
+  document.getElementById('assign-modal-title').textContent = 'Assign Asset to ' + name;
+  document.getElementById('assign-due').value = '';
+  resetAssetSearch('assign');
+  populateCategoryDropdowns();
+  document.getElementById('assign-modal').classList.add('open');
+}
+
+function onAssignCategoryChange() {
+  const catId = parseInt(document.getElementById('assign-category').value) || null;
+  resetAssetSearch('assign');
+  if (catId) enableAssetSearch('assign', catId);
+}
+
+function onAssignAssetSearch() {
+  const catId = parseInt(document.getElementById('assign-category').value) || null;
+  if (catId) runAssetSearch('assign', catId);
+}
+
+async function submitAssignAsset() {
+  const assetId = document.getElementById('assign-asset-id').value;
+  const due     = document.getElementById('assign-due').value;
+
+  if (!assetId) { showToast('Please select an asset', 'error'); return; }
+  if (!selectedName) return;
+
+  const assignee = allAssignees.find(function(a) { return a.name === selectedName; });
+  const station  = assignee ? (assignee.station || '') : '';
+
+  try {
+    await api.createAssignment({
+      product_id:    assetId,
+      assignee_name: selectedName,
+      assigned_by:   currentUser ? currentUser.name : 'Admin',
+      due_back:      due || null,
+      notes:         station ? ('Station: ' + station) : null
+    });
+    showToast('Asset assigned', 'success');
+    closeModal('assign-modal');
+    await loadPage();
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
+/* â”€â”€ Asset Search Helpers â”€â”€ */
+function resetAssetSearch(prefix) {
+  document.getElementById(prefix + '-asset-id').value          = '';
+  document.getElementById(prefix + '-asset-search').value      = '';
+  document.getElementById(prefix + '-asset-search').disabled   = true;
+  document.getElementById(prefix + '-asset-search').placeholder = 'Select a category first...';
+  const res = document.getElementById(prefix + '-asset-results');
+  res.style.display = 'none';
+  res.innerHTML     = '';
+}
+
+function enableAssetSearch(prefix, catId) {
+  const available = allProducts.filter(function(p) {
+    return p.asset_status === 'available' && p.category_id === catId;
+  });
+  const input = document.getElementById(prefix + '-asset-search');
+  if (available.length) {
+    input.disabled    = false;
+    input.placeholder = 'Search serial number... (' + available.length + ' available)';
+  } else {
+    input.disabled    = true;
+    input.placeholder = 'No available assets in this category';
+  }
+}
+
+function runAssetSearch(prefix, catId) {
+  const q       = document.getElementById(prefix + '-asset-search').value.trim().toLowerCase();
+  const results = document.getElementById(prefix + '-asset-results');
+  document.getElementById(prefix + '-asset-id').value = '';
+
+  const pool = allProducts.filter(function(p) {
+    return p.asset_status === 'available' && p.category_id === catId;
+  });
+  const matches = q
+    ? pool.filter(function(p) {
+        return p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
+      })
+    : pool;
+
+  results.style.display = 'block';
+
+  if (!matches.length) {
+    results.innerHTML = '<div class="asset-results"><div class="asset-result-empty">No assets match &quot;' + esc(q) + '&quot;</div></div>';
+    return;
+  }
+
+  window['_assetMap_' + prefix] = {};
+  matches.slice(0, 8).forEach(function(p) {
+    window['_assetMap_' + prefix][p.id] = p;
+  });
+
+  results.innerHTML = '<div class="asset-results">'
+    + matches.slice(0, 8).map(function(p) {
+        return '<div class="asset-result-item" onclick="selectAsset(\'' + prefix + '\', ' + p.id + ')">'
+          + '<span class="asset-result-name">' + esc(p.name) + '</span>'
+          + '<span class="asset-result-sku">' + esc(p.sku) + '</span>'
+          + '</div>';
+      }).join('')
+    + '</div>';
+}
+
+function selectAsset(prefix, id) {
+  const p = (window['_assetMap_' + prefix] || {})[id];
+  if (!p) return;
+  document.getElementById(prefix + '-asset-id').value     = id;
+  document.getElementById(prefix + '-asset-search').value = p.sku;
+  const results = document.getElementById(prefix + '-asset-results');
+  results.innerHTML = '<div class="asset-selected-pill">'
+    + '<span><strong>' + esc(p.name) + '</strong> &mdash; ' + esc(p.sku) + '</span>'
+    + '<button onclick="resetAssetSearch(\'' + prefix + '\')" title="Clear">&times;</button>'
+    + '</div>';
+  results.style.display = 'block';
+}
+</script>
+</body>
+</html>

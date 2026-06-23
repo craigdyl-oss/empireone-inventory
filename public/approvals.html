@@ -125,7 +125,68 @@
     .form-group textarea:focus{border-color:var(--blue)}
     .modal-actions{display:flex;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--border)}
 
-    #toast-container{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:999}
+    /* ── Request Form Preview Modal ─────────────────────────────────────── */
+    .rf-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:300;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+    .rf-overlay.open{display:flex}
+    .rf-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);width:100%;max-width:860px;box-shadow:0 24px 80px rgba(0,0,0,.7);animation:modalIn .2s ease;margin:auto}
+    .rf-modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:10}
+    .rf-modal-header h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+    .rf-modal-actions{display:flex;gap:8px;align-items:center}
+    .rf-body{padding:24px}
+    /* Embed the white form styles scoped inside .rf-form-wrap */
+    .rf-form-wrap{background:#fff;color:#111;border-radius:10px;overflow:hidden;font-family:'DM Sans',Arial,sans-serif;box-shadow:0 4px 24px rgba(0,0,0,.2)}
+    .rf-form-wrap .form-header{background:#0f2057;color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+    .rf-form-wrap .form-logo{display:flex;align-items:baseline}
+    .rf-form-wrap .logo-empire{font-size:22px;font-weight:800;color:#fff}
+    .rf-form-wrap .logo-one{font-size:22px;font-weight:800;color:#29b6e8}
+    .rf-form-wrap .form-subtitle{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:2px}
+    .rf-form-wrap .form-header-right{text-align:right;font-size:11px;color:rgba(255,255,255,.7)}
+    .rf-form-wrap .form-title-row{background:#f0f4ff;border-bottom:2px solid #0f2057;padding:10px 24px;display:flex;align-items:center;gap:12px}
+    .rf-form-wrap .official-badge{background:#0f2057;color:#fff;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+    .rf-form-wrap .form-main-title{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#0f2057}
+    .rf-form-wrap .form-body{padding:18px 24px 24px}
+    .rf-form-wrap .form-section{margin-bottom:18px}
+    .rf-form-wrap .section-header{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+    .rf-form-wrap .section-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .rf-form-wrap .dot-green{background:#3ecf8e}
+    .rf-form-wrap .dot-blue{background:#29b6e8}
+    .rf-form-wrap .dot-amber{background:#f5a623}
+    .rf-form-wrap .dot-red{background:#f45b69}
+    .rf-form-wrap .section-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0f2057}
+    .rf-form-wrap .rf-grid{display:grid;gap:14px;margin-bottom:10px}
+    .rf-form-wrap .rf-grid.cols-2{grid-template-columns:1fr 1fr}
+    .rf-form-wrap .rf-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+    .rf-form-wrap .rf-field{display:flex;flex-direction:column;gap:3px}
+    .rf-form-wrap .rf-label{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6b7080}
+    .rf-form-wrap .rf-val{font-size:12px;color:#111;border-bottom:1.5px solid #b0b8cc;padding:3px 2px;min-height:22px}
+    .rf-form-wrap .rf-textarea{border:1.5px solid #b0b8cc;border-radius:4px;padding:7px;font-size:12px;min-height:56px;color:#111}
+    /* Asset table in form preview */
+    .rf-form-wrap .asset-table{width:100%;border-collapse:collapse;font-size:11px}
+    .rf-form-wrap .asset-table thead tr{background:#0f2057;color:#fff}
+    .rf-form-wrap .asset-table thead th{padding:7px 8px;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-align:left}
+    .rf-form-wrap .asset-table thead th:first-child{width:28px;text-align:center}
+    .rf-form-wrap .asset-table tbody tr{border-bottom:1px solid #dde3f0}
+    .rf-form-wrap .asset-table tbody tr:nth-child(even){background:#f7f9ff}
+    .rf-form-wrap .asset-table tbody td{padding:6px 8px;vertical-align:middle;color:#111}
+    .rf-form-wrap .asset-table tbody td:first-child{text-align:center;color:#6b7080;font-size:10px}
+    .rf-form-wrap .ack-box{border:2px solid #29b6e8;border-radius:6px;padding:12px 14px;background:#f0f8ff;font-size:11px;line-height:1.6;color:#1a2a4a;font-style:italic}
+    .rf-form-wrap .ack-box strong{font-weight:700;text-decoration:underline;font-style:normal}
+    .rf-form-wrap .sig-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:6px}
+    .rf-form-wrap .sig-block{display:flex;flex-direction:column;gap:4px}
+    .rf-form-wrap .sig-role{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6b7080}
+    .rf-form-wrap .sig-line{border-bottom:1.5px solid #0f2057;height:38px;width:100%}
+    .rf-form-wrap .sig-label{font-size:9px;color:#6b7080;text-align:center}
+    .rf-status-banner{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:13px;font-weight:600}
+    .rf-status-banner.pending{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,166,35,.3)}
+    .rf-status-banner.approved{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,.3)}
+    .rf-status-banner.rejected{background:var(--red-dim);color:var(--red);border:1px solid rgba(244,91,105,.3)}
+    /* Print scope */
+    @media print{
+      body > *:not(#rf-print-area){display:none!important}
+      #rf-print-area{display:block!important;position:static!important;padding:0!important;background:#fff!important}
+      #rf-print-area .rf-modal-header,#rf-print-area .rf-status-banner{display:none!important}
+      #rf-print-area .rf-form-wrap{box-shadow:none!important;border-radius:0!important}
+    }
     .toast{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 18px;font-size:13px;color:var(--text);animation:slideUp .25s ease;box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:320px}
     .toast.error{border-color:var(--red);color:var(--red)}
     .toast.success{border-color:var(--green);color:var(--green)}
@@ -189,6 +250,7 @@
         <input type="text" id="search-input" placeholder="&#128269; Search by staff, resource or notes�" oninput="renderTable()" />
         <select id="filter-resource" onchange="renderTable()">
           <option value="">All Resources</option>
+          <option value="asset_request">Asset Requests</option>
           <option value="Asset">Assets</option>
           <option value="Assignment">Assignments</option>
           <option value="Damage">Damage Reports</option>
@@ -244,10 +306,33 @@
 
 <div id="toast-container"></div>
 
+<!-- Request Form Preview Modal -->
+<div class="rf-overlay" id="rf-modal">
+  <div class="rf-modal" id="rf-print-area">
+    <div class="rf-modal-header">
+      <h3>📋 Request Form</h3>
+      <div class="rf-modal-actions">
+        <button class="btn btn-success" id="rf-approve-btn" onclick="submitReviewFromRf('approved')" style="display:none">✓ Approve</button>
+        <button class="btn btn-danger"  id="rf-reject-btn"  onclick="submitReviewFromRf('rejected')" style="display:none">✕ Reject</button>
+        <button class="btn btn-ghost" onclick="printRfForm()">🖨 Print</button>
+        <button class="modal-close" onclick="closeRfModal()" style="margin-left:4px">&times;</button>
+      </div>
+    </div>
+    <div class="rf-body">
+      <div id="rf-status-banner"></div>
+      <div class="form-group" id="rf-review-notes-group" style="display:none;margin-bottom:16px">
+        <label for="rf-review-notes">Notes / Reason (optional)</label>
+        <textarea id="rf-review-notes" placeholder="Add a note for the staff member…"></textarea>
+      </div>
+      <div class="rf-form-wrap" id="rf-form-content"></div>
+    </div>
+  </div>
+</div>
+
 <script src="js/api.js?v=24"></script>
-<script src="js/auth.js?v=5"></script>
+<script src="js/auth.js?v=6"></script>
 <script src="js/toast.js?v=2"></script>
-<script src="js/sidebar.js?v=61"></script>
+<script src="js/sidebar.js?v=64"></script>
 <script>
 auth.initPage({ admin: true, onReady: () => loadApprovals() });
 
@@ -373,7 +458,11 @@ async function loadApprovals() {
 
     updateCounts();
     renderTable();
-  } catch (e) { showToast(e.message, 'error'); }
+  } catch (e) {
+    document.getElementById('approval-table').innerHTML =
+      `<tr><td colspan="8"><div class="empty-state" style="color:var(--red)">Failed to load approvals: ${e.message}</div></td></tr>`;
+    showToast(e.message, 'error');
+  }
 }
 
 function updateCounts() {
@@ -480,9 +569,16 @@ function renderTable() {
 
 /* -- Review modal -- */
 function openReviewModal(id, approveMode) {
-  reviewingId = id;
   const r = allRequests.find(x => x.id === id);
   if (!r) return;
+
+  // asset_request → use the Request Form preview with approve/reject controls
+  if (r.resource_type === 'asset_request') {
+    openRfModal(id, true, approveMode);
+    return;
+  }
+
+  reviewingId = id;
 
   document.getElementById('review-modal-title').textContent =
     approveMode ? '? Approve Request' : '? Reject Request';
@@ -513,6 +609,13 @@ function openReviewModal(id, approveMode) {
 function openDetailModal(id) {
   const r = allRequests.find(x => x.id === id);
   if (!r) return;
+
+  // asset_request → use the Request Form preview
+  if (r.resource_type === 'asset_request') {
+    openRfModal(id, false);
+    return;
+  }
+
   reviewingId = id;
 
   document.getElementById('review-modal-title').textContent = 'Request Details';
@@ -546,6 +649,177 @@ function openDetailModal(id) {
   document.getElementById('review-notes-group').style.display = 'none';
   document.getElementById('review-modal').classList.add('open');
 }
+
+/* ── Request Form Preview Modal ──────────────────────────────────────────── */
+
+function openRfModal(id, showActions, approveMode = true) {
+  const r = allRequests.find(x => x.id === id);
+  if (!r) return;
+  reviewingId = id;
+
+  const payload = (() => { try { return JSON.parse(r.payload || '{}'); } catch { return {}; } })();
+  const p = payload; // shorthand
+
+  // Status banner
+  const bannerEl = document.getElementById('rf-status-banner');
+  const statusIcons = { pending: '⏳', approved: '✓', rejected: '✕' };
+  const statusLabels = { pending: 'Pending Approval', approved: 'Approved', rejected: 'Rejected' };
+  bannerEl.className = `rf-status-banner ${r.status}`;
+  bannerEl.innerHTML = '<span>' + (statusIcons[r.status] || '') + '</span> ' + (statusLabels[r.status] || r.status)
+    + '<span style="margin-left:auto;font-size:12px;font-weight:400;opacity:.7">Submitted by ' + esc(r.requested_by) + ' &middot; ' + fmtDate(r.created_at) + '</span>';
+
+  // Approve / Reject buttons
+  const approveBtn = document.getElementById('rf-approve-btn');
+  const rejectBtn  = document.getElementById('rf-reject-btn');
+  const notesGroup = document.getElementById('rf-review-notes-group');
+  document.getElementById('rf-review-notes').value = '';
+
+  if (showActions && r.status === 'pending') {
+    approveBtn.style.display = approveMode  ? '' : 'none';
+    rejectBtn.style.display  = !approveMode ? '' : 'none';
+    notesGroup.style.display = '';
+  } else {
+    approveBtn.style.display = 'none';
+    rejectBtn.style.display  = 'none';
+    notesGroup.style.display = 'none';
+  }
+
+  // Build asset rows HTML
+  const assets = Array.isArray(p.assets) ? p.assets : [];
+  const ROWS = Math.max(5, assets.length);
+  let assetRowsHtml = '';
+  for (let i = 0; i < ROWS; i++) {
+    const a = assets[i] || {};
+    assetRowsHtml += `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(a.category || '')}</td>
+      <td>${esc(a.name || '')}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:10px">${esc(a.tag || '')}</td>
+      <td>${esc(a.condition || '')}</td>
+    </tr>`;
+  }
+
+  // Review note (if already reviewed)
+  const reviewSection = r.reviewed_by
+    ? '<div style="margin-top:12px;padding:10px 14px;background:#fff8e1;border:1px solid #f5a623;border-radius:6px;font-size:11px;color:#7a5500;">'
+      + '<strong>Review note by ' + esc(r.reviewed_by) + ':</strong> ' + esc(r.review_notes || '--')
+      + '</div>'
+    : '';
+
+  document.getElementById('rf-form-content').innerHTML = `
+    <!-- Header -->
+    <div class="form-header">
+      <div>
+        <div class="form-logo"><span class="logo-empire">Empire</span><span class="logo-one">One</span></div>
+        <div class="form-subtitle">Asset Management System</div>
+      </div>
+      <div class="form-header-right">
+        <div style="font-weight:700;font-family:'DM Mono',monospace">EO-AAF-REQ-${r.id}</div>
+        <div>Date Issued: ${fmtDate(r.created_at)}</div>
+      </div>
+    </div>
+    <!-- Title -->
+    <div class="form-title-row">
+      <span class="official-badge">Official</span>
+      <span class="form-main-title">Asset Request Form</span>
+    </div>
+    <!-- Body -->
+    <div class="form-body">
+      <!-- Assignee Info -->
+      <div class="form-section">
+        <div class="section-header"><span class="section-dot dot-green"></span><span class="section-title">Assignee Information</span></div>
+        <div class="rf-grid cols-2">
+          <div class="rf-field"><div class="rf-label">Full Name</div><div class="rf-val">${esc(p.assignee || r.requested_by || '')}</div></div>
+          <div class="rf-field"><div class="rf-label">Department / Team</div><div class="rf-val">${esc(p.department || '')}</div></div>
+        </div>
+        <div class="rf-grid cols-2">
+          <div class="rf-field"><div class="rf-label">Contact Number</div><div class="rf-val">${esc(p.contact_number || '')}</div></div>
+          <div class="rf-field"><div class="rf-label">Email Address</div><div class="rf-val">${esc(p.email || '')}</div></div>
+        </div>
+      </div>
+      <!-- Assignment Details -->
+      <div class="form-section">
+        <div class="section-header"><span class="section-dot dot-blue"></span><span class="section-title">Assignment Details</span></div>
+        <div class="rf-grid cols-3">
+          <div class="rf-field"><div class="rf-label">Date Deployed</div><div class="rf-val">${esc(p.date_deployed || '')}</div></div>
+          <div class="rf-field"><div class="rf-label">Expected Return Date</div><div class="rf-val">${esc(p.expected_return || '')}</div></div>
+          <div class="rf-field"><div class="rf-label">Assignment Type</div><div class="rf-val">${esc(p.assignment_type || '')}</div></div>
+        </div>
+        <div class="rf-grid cols-2" style="grid-template-columns:1fr">
+          <div class="rf-field"><div class="rf-label">Purpose / Project</div><div class="rf-val">${esc(p.purpose || r.notes || '')}</div></div>
+        </div>
+      </div>
+      <!-- Asset Details -->
+      <div class="form-section">
+        <div class="section-header"><span class="section-dot dot-amber"></span><span class="section-title">Asset Details</span></div>
+        <table class="asset-table">
+          <thead><tr><th>#</th><th>Category</th><th>Asset Name / Description</th><th>Serial No. / Asset Tag</th><th>Condition</th></tr></thead>
+          <tbody>${assetRowsHtml}</tbody>
+        </table>
+      </div>
+      <!-- Remarks -->
+      <div class="form-section">
+        <div class="section-header"><span class="section-dot dot-green"></span><span class="section-title">Remarks / Notes</span></div>
+        <div class="rf-textarea">${esc(p.remarks || '')}</div>
+      </div>
+      <!-- Acknowledgement -->
+      <div class="form-section">
+        <div class="section-header"><span class="section-dot dot-red"></span><span class="section-title">Acknowledgement &amp; Responsibility</span></div>
+        <div class="ack-box">
+          I, the undersigned, acknowledge receipt of the above-listed asset(s) in the described condition.
+          I understand that I am <strong>fully responsible</strong> for the safekeeping, proper use, and timely return of all deployed items.
+          Any loss, damage, or unauthorized transfer of these assets must be <strong>reported immediately</strong> to the Asset Management team.
+          I agree to return all items on or before the expected return date in the same or better condition,
+          and I accept that I may be held <strong>financially liable</strong> for any damage or loss caused by negligence or misuse.
+        </div>
+      </div>
+      <!-- Signatures -->
+      <div class="form-section">
+        <div class="section-header"><span class="section-dot dot-green"></span><span class="section-title">Signatures</span></div>
+        <div class="sig-row">
+          <div class="sig-block"><div class="sig-role">Received by (Assignee)</div><div class="sig-line"></div><div class="sig-label">Signature over Printed Name</div></div>
+          <div class="sig-block"><div class="sig-role">Issued by (Admin / IT)</div><div class="sig-line"></div><div class="sig-label">Signature over Printed Name</div></div>
+          <div class="sig-block"><div class="sig-role">Noted by (Manager)</div><div class="sig-line"></div><div class="sig-label">Signature over Printed Name</div></div>
+        </div>
+      </div>
+      ${reviewSection}
+    </div>`;
+
+  document.getElementById('rf-modal').classList.add('open');
+}
+
+function closeRfModal() {
+  document.getElementById('rf-modal').classList.remove('open');
+  reviewingId = null;
+}
+
+function printRfForm() {
+  window.print();
+}
+
+async function submitReviewFromRf(decision) {
+  if (!reviewingId) return;
+  const notes = document.getElementById('rf-review-notes').value.trim();
+  const approveBtn = document.getElementById('rf-approve-btn');
+  const rejectBtn  = document.getElementById('rf-reject-btn');
+  approveBtn.disabled = true;
+  rejectBtn.disabled  = true;
+  try {
+    await api.reviewApproval(reviewingId, { decision, review_notes: notes });
+    showToast(decision === 'approved' ? 'Request approved' : 'Request rejected',
+      decision === 'approved' ? 'success' : 'error');
+    closeRfModal();
+    await loadApprovals();
+    if (window.refreshSidebar) refreshSidebar();
+  } catch (e) {
+    showToast(e.message, 'error');
+  } finally {
+    approveBtn.disabled = false;
+    rejectBtn.disabled  = false;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────── */
 
 function closeReviewModal() {
   document.getElementById('review-modal').classList.remove('open');
@@ -592,8 +866,11 @@ async function submitReview(decision) {
 document.querySelectorAll('.modal-overlay').forEach(o => {
   o.addEventListener('click', e => { if (e.target === o) closeReviewModal(); });
 });
+document.getElementById('rf-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('rf-modal')) closeRfModal();
+});
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeReviewModal();
+  if (e.key === 'Escape') { closeReviewModal(); closeRfModal(); }
 });
 
 // Init tab header

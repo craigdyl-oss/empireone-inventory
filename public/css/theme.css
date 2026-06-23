@@ -340,6 +340,29 @@ html[data-theme="light"] {
 
 .topbar-actions { overflow: visible; }
 
+/* Header right: suppress color/background transitions so user info
+   appears instantly with no flash when auth resolves */
+.req-header-right,
+.req-header-right * {
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+/* Still allow theme-toggle spin and logout hover color to work */
+.req-icon-btn {
+  transition: background 0.15s ease, color 0.15s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1) !important;
+}
+
+/* Sidebar footer: suppress color transition so user name/role appear
+   instantly when auth resolves — no text fade-in blink */
+.sidebar-footer,
+.sidebar-footer * {
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+              background 0.15s ease !important;
+}
+.logout-btn, .theme-toggle-btn {
+  transition: background 0.15s ease, color 0.15s ease,
+              transform 0.15s cubic-bezier(0.34,1.56,0.64,1) !important;
+}
+
 .loc-badge {
   font-size: 12px;
   color: var(--blue, #29b6e8);

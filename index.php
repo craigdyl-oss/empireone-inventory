@@ -18,6 +18,7 @@ require_once __DIR__ . '/controller/LocationController.php';
 require_once __DIR__ . '/controller/ApprovalController.php';
 require_once __DIR__ . '/controller/NotificationController.php';
 require_once __DIR__ . '/controller/EmployeeController.php';
+require_once __DIR__ . '/controller/TeamStructureController.php';
 
 header('Content-Type: application/json');
 
@@ -117,6 +118,9 @@ try {
             (new ApprovalController())->handle($method, $id, $body, $query); break;
         case 'notifications':
             (new NotificationController())->handle($method, $id, $body, $query); break;
+        case 'team_structure':
+        case 'team-structure':
+            (new TeamStructureController())->handle($method, $id, $body, $query); break;
         default:
             http_response_code(404); echo json_encode(['error'=>"Resource '$resource' not found"]);
     }

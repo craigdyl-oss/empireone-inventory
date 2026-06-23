@@ -198,9 +198,9 @@
   </div>
 </div>
 <script src="js/api.js?v=24"></script>
-<script src="js/auth.js?v=5"></script>
+<script src="js/auth.js?v=6"></script>
 <script src="js/toast.js?v=2"></script>
-<script src="js/sidebar.js?v=61"></script>
+<script src="js/sidebar.js?v=64"></script>
 <script>
 /* -- single script block � no duplicate declarations -- */
 auth.initPage({ onReady: () => loadAll() });
@@ -320,6 +320,8 @@ function renderPending(data) {
         <div style="padding:4px 24px 16px;">
           ${lineRows}
         </div>
+        <!-- Partial receipt serials — populated by togglePO() on expand -->
+        <div id="po-partial-${poItem.id}" style="display:none;"></div>
         <div class="po-receive-footer">
           <div class="receive-summary">
             <strong>${items.length}</strong> line item${items.length!==1?'s':''} &middot;
@@ -336,8 +338,64 @@ function renderPending(data) {
   if (data.length === 1) togglePO(data[0].id);
 }
 
-function togglePO(id) {
-  document.getElementById('po-card-' + id).classList.toggle('expanded');
+async function togglePO(id) {
+  const card = document.getElementById('po-card-' + id);
+  card.classList.toggle('expanded');
+  if (!card.classList.contains('expanded')) return;
+
+  const partialSection = document.getElementById('po-partial-' + id);
+  if (!partialSection || partialSection.dataset.loaded) return;
+  partialSection.dataset.loaded = '1';
+
+  try {
+    const res    = await api.getProductsByPo(id);
+    const assets = res.data || [];
+    if (!assets.length) { partialSection.style.display = 'none'; return; }
+
+    const poItem  = pendingPOs.find(p => p.id === id);
+    const poItems = poItem ? (poItem.items || []) : [];
+
+    // Group assets by po_item_id
+    const grouped = {};
+    assets.forEach(a => {
+      const key = a.po_item_id || 'other';
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(a);
+    });
+
+    const totalReceived = assets.length;
+    const totalQty = poItems.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
+
+    const groupHtml = Object.entries(grouped).map(([itemId, unitAssets]) => {
+      const poLineItem = poItems.find(i => String(i.id) === String(itemId));
+      const groupName  = poLineItem ? poLineItem.product_name : (unitAssets[0]?.name || 'Item');
+      const rows = unitAssets.map((asset, u) => `
+        <div style="display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.03);">
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:center;background:var(--bg3);border-radius:5px;padding:3px 0;">#${u + 1}</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--green);">${esc(asset.serial_number || '—')}</span>
+            ${asset.sku ? `<span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">SKU: ${esc(asset.sku)}</span>` : ''}
+          </div>
+        </div>`).join('');
+      return `<div style="margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;">${esc(groupName)} — ${unitAssets.length} received</div>
+        ${rows}
+      </div>`;
+    }).join('');
+
+    partialSection.innerHTML = `
+      <div style="padding:14px 24px 18px;background:rgba(62,207,142,0.03);border-top:1px solid rgba(62,207,142,0.12);">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <span style="font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--green);">&#10003; Partially Received</span>
+          <span style="font-size:12px;color:var(--muted2);">${totalReceived} of ${totalQty} unit${totalQty!==1?'s':''} received so far</span>
+          <span style="font-size:12px;color:var(--amber);margin-left:auto;">${totalQty - totalReceived} remaining</span>
+        </div>
+        ${groupHtml}
+      </div>`;
+    partialSection.style.display = 'block';
+  } catch (_) {
+    partialSection.style.display = 'none';
+  }
 }
 
 /* ------------------------------------------
@@ -351,14 +409,32 @@ async function openSerialModal(poId, e) {
   const items    = poItem.items || [];
   const totalQty = items.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
 
-  document.getElementById('sm-title').textContent = 'Enter Serial Numbers \u2014 ' + poItem.po_number;
-  document.getElementById('sm-sub').textContent   = poItem.supplier_name + ' \u00b7 ' + totalQty + ' unit' + (totalQty !== 1 ? 's' : '') + ' to receive';
-  document.getElementById('sm-total-qty').textContent = totalQty;
-  document.getElementById('sm-partial-qty').value = '';
-  document.getElementById('sm-partial-qty').max   = totalQty;
+  // Fetch already-received assets for this PO (partial receives done so far)
+  let alreadyReceived = {};   // { po_item_id: count }
+  let totalAlready    = 0;
+  try {
+    const res = await api.getProductsByPo(poId);
+    (res.data || []).forEach(a => {
+      const key = String(a.po_item_id || 'other');
+      alreadyReceived[key] = (alreadyReceived[key] || 0) + 1;
+      totalAlready++;
+    });
+  } catch (_) {}
 
-  // Store items on the modal for applyPartialQty
-  document.getElementById('sm-body').dataset.items = JSON.stringify(items);
+  const remaining = totalQty - totalAlready;
+
+  document.getElementById('sm-title').textContent = 'Enter Serial Numbers \u2014 ' + poItem.po_number;
+  document.getElementById('sm-sub').textContent   = poItem.supplier_name + ' \u00b7 '
+    + (totalAlready > 0
+        ? totalAlready + ' received, ' + remaining + ' remaining'
+        : totalQty + ' unit' + (totalQty !== 1 ? 's' : '') + ' to receive');
+  document.getElementById('sm-total-qty').textContent = remaining;
+  document.getElementById('sm-partial-qty').value = '';
+  document.getElementById('sm-partial-qty').max   = remaining;
+
+  // Store items + already-received map on the modal for applyPartialQty
+  document.getElementById('sm-body').dataset.items    = JSON.stringify(items);
+  document.getElementById('sm-body').dataset.already  = JSON.stringify(alreadyReceived);
 
   // Populate location dropdown
   try {
@@ -366,48 +442,62 @@ async function openSerialModal(poId, e) {
     const locSel = document.getElementById('sm-location');
     locSel.innerHTML = '<option value="">� Select location �</option>' +
       (locRes.data || []).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
-    // Pre-select from PO's location_id if set
     if (poItem.location_id) locSel.value = poItem.location_id;
   } catch (_) {}
 
-  // Build rows � default to showing all
-  buildSerialRows(items, totalQty);
+  // Build rows for remaining units only
+  buildSerialRows(items, remaining, alreadyReceived);
 
   const modal = document.getElementById('serial-modal');
   modal.style.display = 'block';
   setTimeout(() => { const f = modal.querySelector('.sm-serial'); if (f) f.focus(); }, 100);
 }
 
-function buildSerialRows(items, limit) {
+function buildSerialRows(items, limit, alreadyReceived) {
+  // alreadyReceived = { po_item_id: count } — units already in inventory for this PO
+  alreadyReceived = alreadyReceived || {};
   let rendered = 0;
   const body = items.map(item => {
-    const qty = parseInt(item.quantity) || 0;
-    const rows = [];
-    for (let u = 0; u < qty; u++) {
+    const qty      = parseInt(item.quantity) || 0;
+    const doneQty  = alreadyReceived[String(item.id)] || 0;
+    const leftQty  = qty - doneQty;
+    const rows     = [];
+
+    for (let u = 0; u < leftQty; u++) {
       if (rendered >= limit) break;
       rendered++;
+      const unitLabel = doneQty + u + 1;
       rows.push(`
         <div style="display:grid;grid-template-columns:44px 1fr 200px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
           <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);text-align:center;background:var(--bg3);border-radius:6px;padding:4px 0;">#${rendered}</div>
           <div>
             <div style="font-size:13px;font-weight:500;color:var(--text);">${esc(item.product_name)}</div>
-            <div style="font-size:11px;color:var(--muted);">Unit ${u + 1} of ${qty}${item.sku ? ' &middot; ' + esc(item.sku) : ''}</div>
+            <div style="font-size:11px;color:var(--muted);">Unit ${unitLabel} of ${qty}${item.sku ? ' &middot; ' + esc(item.sku) : ''}</div>
           </div>
           <input class="serial-input sm-serial"
             type="text"
             placeholder="Serial number\u2026"
             data-item-id="${item.id}"
-            data-unit="${u}"
+            data-unit="${doneQty + u}"
             oninput="updateSmProgress()"
             autocomplete="off"
             style="width:100%;" />
         </div>`);
       if (rendered >= limit) break;
     }
-    if (!rows.length) return '';
+
+    if (!rows.length && doneQty === 0) return '';
     const shown = rows.length;
+    const header = doneQty > 0
+      ? `<div style="display:flex;align-items:center;gap:10px;padding:14px 0 6px;">
+           <span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);">${esc(item.product_name)}</span>
+           <span style="font-size:11px;color:var(--green);background:rgba(62,207,142,0.1);border-radius:4px;padding:2px 8px;">&#10003; ${doneQty} already received</span>
+           ${shown > 0 ? `<span style="font-size:11px;color:var(--muted2);">${shown} remaining</span>` : ''}
+         </div>`
+      : `<div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:14px 0 6px;">${esc(item.product_name)} &mdash; ${shown} unit${shown!==1?'s':''}</div>`;
+
     return `<div style="margin-bottom:4px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:14px 0 6px;">${esc(item.product_name)} &mdash; ${shown} unit${shown!==1?'s':''}</div>
+      ${header}
       ${rows.join('')}
     </div>`;
   }).join('');
@@ -415,20 +505,21 @@ function buildSerialRows(items, limit) {
   document.getElementById('sm-body').innerHTML = body;
   document.getElementById('sm-confirm-btn').disabled = true;
   document.getElementById('sm-progress-text').textContent = '0 / ' + rendered + ' serial numbers entered';
-  document.getElementById('sm-hint').textContent = rendered < document.getElementById('sm-total-qty').textContent
-    ? `Receiving ${rendered} of ${document.getElementById('sm-total-qty').textContent} units`
+  document.getElementById('sm-hint').textContent = rendered < parseInt(document.getElementById('sm-total-qty').textContent)
+    ? `Receiving ${rendered} of ${document.getElementById('sm-total-qty').textContent} remaining units`
     : 'Fill in all serial numbers to proceed';
   document.getElementById('sm-hint').style.color = 'var(--amber)';
 }
 
 function applyPartialQty() {
-  const input    = document.getElementById('sm-partial-qty');
-  const totalQty = parseInt(document.getElementById('sm-total-qty').textContent) || 0;
-  let   qty      = parseInt(input.value) || totalQty;
-  if (qty < 1)       qty = 1;
-  if (qty > totalQty) qty = totalQty;
-  const items = JSON.parse(document.getElementById('sm-body').dataset.items || '[]');
-  buildSerialRows(items, qty);
+  const input     = document.getElementById('sm-partial-qty');
+  const remaining = parseInt(document.getElementById('sm-total-qty').textContent) || 0;
+  let   qty       = parseInt(input.value) || remaining;
+  if (qty < 1)         qty = 1;
+  if (qty > remaining) qty = remaining;
+  const items           = JSON.parse(document.getElementById('sm-body').dataset.items   || '[]');
+  const alreadyReceived = JSON.parse(document.getElementById('sm-body').dataset.already || '{}');
+  buildSerialRows(items, qty, alreadyReceived);
 }
 
 function closeSerialModal() {
@@ -481,15 +572,24 @@ async function confirmSerials() {
 
     if (isPartial) {
       // Partial receive: create assets without marking PO fully received
+      const savedPoId = activePoId;
       await api.partialReceivePO(activePoId, serials, locationId);
-      showToast(`${receivingQty} asset${receivingQty !== 1 ? 's' : ''} received � ${totalQty - receivingQty} units still pending`, 'success');
+      showToast(`${receivingQty} asset${receivingQty !== 1 ? 's' : ''} received \u2014 ${totalQty - receivingQty} units still pending`, 'success');
+      closeSerialModal();
+      await loadAll();
+      // Re-expand the card and show partially received serials immediately
+      const card = document.getElementById('po-card-' + savedPoId);
+      if (card && !card.classList.contains('expanded')) {
+        card.classList.add('expanded');
+      }
+      await togglePO(savedPoId);
     } else {
       // Full receive: marks PO as received
       await api.receivePurchaseOrder(activePoId, serials, locationId);
       showToast('PO received \u2014 all assets added to inventory', 'success');
+      closeSerialModal();
+      loadAll();
     }
-    closeSerialModal();
-    loadAll();
   } catch (err) {
     showToast(err.message, 'error');
     btn.disabled   = false;

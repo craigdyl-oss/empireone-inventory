@@ -1,0 +1,667 @@
+﻿<th>Supplier</th>
+              <th style="text-align:center;">Qty</th>
+              <th class="col-assigned">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  &#128100; Assigned To
+                </span>
+              </th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="product-table">
+            <tr><td colspan="3">
+              <div class="empty-state"><p>LoadingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦</p></div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Add / Edit Modal ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Add Asset</h3>
+      <button class="modal-close" onclick="closeModal()">ÃƒÆ’Ã¢â‚¬â€</button>
+    </div>
+    <div class="form-body">
+      <form id="product-form" onsubmit="submitForm(event)" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="item-name">Name *</label>
+            <input id="item-name" type="text" name="name" placeholder="e.g. Logitech MX Keys" autocomplete="off" required />
+          </div>
+          <div class="form-group">
+            <label for="item-sku">Serial Number *</label>
+            <input id="item-sku" type="text" name="sku" placeholder="e.g. SN-001234" autocomplete="off" required />
+          </div>
+          <div class="form-group">
+            <label for="item-brand">Brand / Model</label>
+            <input id="item-brand" type="text" name="brand_model" placeholder="e.g. Logitech MX Keys" autocomplete="off" />
+          </div>
+          <div class="form-group" id="price-group">
+            <label for="item-price">Price *</label>
+            <input id="item-price" type="number" name="price" step="0.01" min="0" placeholder="0.00" autocomplete="off" required />
+          </div>
+          <div class="form-group" id="qty-group">
+            <label for="item-qty">Quantity</label>
+            <input id="item-qty" type="number" name="quantity" min="0" value="0" autocomplete="off" />
+          </div>
+          <div class="form-group" id="cat-group">
+            <label id="cat-label" for="item-category">Category</label>
+            <select id="item-category" name="category_id">
+              <option value="">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â None ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</option>
+            </select>
+          </div>
+          <div class="form-group" id="supplier-group">
+            <label for="item-supplier">Supplier</label>
+            <select id="item-supplier" name="supplier_id">
+              <option value="">&#8212; None &#8212;</option>
+            </select>
+          </div>
+          <div class="form-group" id="subcat-group" style="display:none;">
+            <label for="subcategory-select">Subcategory</label>
+            <select id="subcategory-select">
+              <option value="">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Select subcategory ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label for="item-desc">Description</label>
+            <textarea id="item-desc" name="description" placeholder="Optional notes about this assetÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦"></textarea>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label for="item-image">Asset Image</label>
+            <input id="item-image" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" />
+            <div class="image-preview-wrap" id="image-preview-wrap" style="display:none;">
+              <img id="image-preview" src="" alt="Current image" />
+              <p class="image-preview-note">Current image ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â upload a new one to replace it.</p>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">Save Asset</button>
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Asset View Modal ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ -->
+<div class="modal-overlay" id="image-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 id="image-modal-title">Asset Details</h3>
+      <button class="modal-close" onclick="closeImageModal()">ÃƒÆ’Ã¢â‚¬â€</button>
+    </div>
+    <div class="view-image-wrap">
+      <img id="image-modal-img" src="" alt="Asset image" style="display:none;" />
+      <div id="image-modal-empty" class="view-image-empty">ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â· No image uploaded for this asset.</div>
+    </div>
+    <div style="padding: 0 24px 24px;">
+      <div class="view-detail-table">
+        <div class="view-detail-row">
+          <div class="view-detail-key">Asset Type</div>
+          <div class="view-detail-val" id="view-category"></div>
+        </div>
+        <div class="view-detail-row">
+          <div class="view-detail-key">Brand / Model</div>
+          <div class="view-detail-val" id="view-brand"></div>
+        </div>
+        <div class="view-detail-row">
+          <div class="view-detail-key">Serial No.</div>
+          <div class="view-detail-val" id="view-sku"></div>
+        </div>
+        <div class="view-detail-row">
+          <div class="view-detail-key">Price</div>
+          <div class="view-detail-val" id="view-price"></div>
+        </div>
+        <div class="view-detail-row">
+          <div class="view-detail-key">Description</div>
+          <div class="view-detail-val" id="view-description"></div>
+        <div class="view-detail-row">
+          <div class="view-detail-key">Supplier</div>
+          <div class="view-detail-val" id="view-supplier"></div>
+        </div>
+        <div class="view-detail-row">
+          <div class="view-detail-key">Quantity</div>
+          <div class="view-detail-val" id="view-quantity"></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Damage Report Modal ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ -->
+<div class="modal-overlay" id="damage-modal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header">
+      <h3 id="damage-modal-title">Report Damage</h3>
+      <button class="modal-close" onclick="closeDamageModal()">ÃƒÆ’Ã¢â‚¬â€</button>
+    </div>
+    <div class="form-body">
+      <form id="damage-form" onsubmit="submitDamageForm(event)">
+        <div class="form-grid">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Asset</label>
+            <input type="text" id="damage-item-name" disabled />
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Reported By *</label>
+            <input type="text" name="reported_by" placeholder="Your name" required />
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Issue / Description *</label>
+            <textarea name="issue" placeholder="Describe the damage or issueÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" required></textarea>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Status</label>
+            <select name="status">
+              <option value="damaged">Damaged</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Report</button>
+          <button type="button" class="btn btn-ghost" onclick="closeDamageModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/api.js?v=2"></script>
+<script src="js/auth.js?v=2"></script>
+<script src="js/toast.js?v=2"></script>
+<script src="js/sidebar.js?v=4"></script>
+<script>
+  (async () => {
+    const user = await auth.requireAuth();
+    if (!user) return;
+    auth.renderUserInfo();
+    loadItems();
+  })();
+  let allItems      = [];
+  let allDamages    = [];
+  let allCategories = [];
+  let allAssignments = [];
+  let editingId     = null;
+  let editingDamageId = null;
+
+  const urlParams   = new URLSearchParams(window.location.search);
+  const filterCatId = urlParams.get('category_id') ? parseInt(urlParams.get('category_id')) : null;
+
+  let isParentCat = false;
+  let childCatIds = [];
+
+  function publicUrl(path) {
+    const parts       = window.location.pathname.split('/');
+    const publicIndex = parts.lastIndexOf('public');
+    const base        = publicIndex !== -1
+      ? window.location.origin + parts.slice(0, publicIndex + 1).join('/')
+      : window.location.origin;
+    return `${base}/${path}`;
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s ?? '';
+    return d.innerHTML;
+  }
+
+  async function loadItems() {
+    try {
+      const [itemsRes, dmgRes, catRes, assignRes] = await Promise.all([
+        api.getProducts(), api.getDamages(), api.getCategories(), api.getAssignments()
+      ]);
+      allItems       = itemsRes.data;
+      allDamages     = dmgRes.data.filter(d => d.status !== 'resolved');
+      allCategories  = catRes.data;
+      allAssignments = (assignRes.data || []).filter(a => a.status === 'active');
+
+      if (filterCatId) {
+        const thisCat = allCategories.find(c => c.id === filterCatId);
+        const kids    = allCategories.filter(c => c.parent_id == filterCatId);
+        isParentCat   = kids.length > 0;
+        childCatIds   = kids.map(c => c.id);
+
+        if (thisCat) {
+          document.getElementById('page-title').textContent = thisCat.name;
+          document.getElementById('page-sub').textContent   = isParentCat
+            ? `All assets in ${thisCat.name}`
+            : `Assets in ${thisCat.name}`;
+        }
+
+        if (isParentCat) {
+          // Parent category page: show subcategory combo box
+          const subSel = document.getElementById('filter-subcat');
+          subSel.style.display = '';
+          subSel.innerHTML = '<option value="">All Types</option>' +
+            kids.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join('');
+        }
+      } else {
+        // All-assets view: show category combo box
+        const parents  = allCategories.filter(c => !c.parent_id);
+        const children = allCategories.filter(c =>  c.parent_id);
+        const catSel   = document.getElementById('filter-category');
+        catSel.style.display = '';
+        let html = '<option value="">All Categories</option>';
+        parents.forEach(p => {
+          const kids = children.filter(c => c.parent_id == p.id);
+          if (kids.length) {
+            html += `<optgroup label="${esc(p.name)}">`;
+            kids.forEach(k => { html += `<option value="${k.id}">${esc(k.name)}</option>`; });
+            html += `</optgroup>`;
+          } else {
+            html += `<option value="${p.id}">${esc(p.name)}</option>`;
+          }
+        });
+        catSel.innerHTML = html;
+      }
+
+      applyFilters();
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  // Update first column header based on context
+  document.getElementById('col-type-header').textContent = filterCatId ? 'Name' : 'Category';
+  const nameHeader = document.getElementById('col-name-header');
+  if (nameHeader) nameHeader.style.display = filterCatId ? 'none' : '';
+
+  function getBaseData() {
+    if (!filterCatId) return allItems;
+    if (isParentCat)  return allItems.filter(p => childCatIds.includes(p.category_id));
+    return allItems.filter(p => p.category_id === filterCatId);
+  }
+
+  function filterTable() { applyFilters(); }
+
+  function onCategoryFilterChange() {
+    // When a category is selected in the all-assets view, optionally show subcategory filter
+    const catId    = parseInt(document.getElementById('filter-category').value) || null;
+    const subSel   = document.getElementById('filter-subcat');
+    if (catId) {
+      const kids = allCategories.filter(c => c.parent_id == catId);
+      if (kids.length) {
+        subSel.style.display = '';
+        subSel.innerHTML = '<option value="">All Types</option>' +
+          kids.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join('');
+      } else {
+        subSel.style.display = 'none';
+        subSel.value = '';
+      }
+    } else {
+      subSel.style.display = 'none';
+      subSel.value = '';
+    }
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q      = document.getElementById('search').value.toLowerCase();
+    const subCat = parseInt(document.getElementById('filter-subcat').value) || null;
+    const catFilter = parseInt(document.getElementById('filter-category').value) || null;
+    let data = getBaseData();
+    if (q)         data = data.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+    if (subCat)    data = data.filter(p => p.category_id === subCat);
+    if (catFilter && !subCat) {
+      // Filter by selected category (could be a parent ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â include children too)
+      const kids = allCategories.filter(c => c.parent_id == catFilter).map(c => c.id);
+      if (kids.length) {
+        data = data.filter(p => kids.includes(p.category_id));
+      } else {
+        data = data.filter(p => p.category_id === catFilter);
+      }
+    }
+    renderTable(data);
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('product-table');
+    if (!data.length) {
+      const cols = 6;
+      tbody.innerHTML = `<tr><td colspan="${cols}">
+        <div class="empty-state">
+          <div class="empty-icon">ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¦</div>
+          <p>No assets found</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    // Avatar colour palette ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â consistent per name
+    const avatarColors = [
+      'linear-gradient(135deg,#4f8ef7,#7b5bf7)',
+      'linear-gradient(135deg,#3ecf8e,#4f8ef7)',
+      'linear-gradient(135deg,#f5a623,#f45b69)',
+      'linear-gradient(135deg,#9b73f7,#4f8ef7)',
+      'linear-gradient(135deg,#3ecf8e,#9b73f7)',
+    ];
+    function avatarColor(name) {
+      let h = 0;
+      for (let i = 0; i < (name||'').length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffff;
+      return avatarColors[h % avatarColors.length];
+    }
+    function initials(name) {
+      return (name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    tbody.innerHTML = data.map(p => {
+      const damage    = allDamages.find(d => d.product_id === p.id);
+      const isDamaged = !!damage;
+      const assignment = allAssignments.find(a => a.product_id === p.id);
+      const assignee   = assignment ? (assignment.assignee_name || '') : null;
+
+      // Category cell
+      const catIcon = isDamaged
+        ? `<div class="cat-icon-box damaged">ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â</div>`
+        : `<div class="cat-icon-box">ÃƒÂ°Ã…Â¸Ã¢â‚¬â€œÃ‚Â¥</div>`;
+      const catNameHtml = filterCatId
+        ? `<span class="cat-name-text${isDamaged ? ' damaged' : ''}">${esc(p.name)}</span>`
+        : `<span class="cat-name-text${isDamaged ? ' damaged' : ''}">${esc(p.category_name || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â')}</span>`;
+
+      // Name cell (only shown in all-assets view)
+      const nameCell = !filterCatId ? `<td>
+        <div>
+          <div class="item-name">${esc(p.name)}</div>
+          ${isDamaged ? `<div class="damage-badge">ÃƒÂ¢Ã…Â¡Ã‚Â  not working</div>` : ''}
+        </div>
+      </td>` : '';
+
+      // Serial chip
+      const skuHtml = `<span class="sku-chip${isDamaged ? ' damaged' : ''}">${esc(p.sku)}</span>`;
+
+      // Assigned To cell
+      let assignedHtml;
+      if (assignee) {
+        assignedHtml = `
+          <div class="assignee-cell">
+            <div class="assignee-avatar" style="background:${avatarColor(assignee)}">${initials(assignee)}</div>
+            <span class="assignee-name">${esc(assignee)}</span>
+          </div>`;
+      } else {
+        assignedHtml = `<span class="unassigned-pill">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Unassigned</span>`;
+      }
+
+      return `
+      <tr class="${isDamaged ? 'row-damaged' : ''}">
+        <td>
+          <div class="cat-cell">
+            ${catIcon}
+            <div>
+              ${catNameHtml}
+              ${isDamaged && filterCatId ? `<div class="damage-badge">ÃƒÂ¢Ã…Â¡Ã‚Â  not working</div>` : ''}
+            </div>
+          </div>
+        </td>
+        ${nameCell}
+        <td style="color:var(--text);font-size:14px;">${esc(p.brand_model || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â')}</td>
+        <td>${skuHtml}</td>
+        <td style="font-size:13px;color:var(--muted2);">${esc(p.supplier_name || '\u2013')}</td>
+        <td style="text-align:center;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);font-size:12px;font-weight:700;color:var(--muted2);font-family:'DM Mono',monospace;padding:0 8px;">${p.quantity ?? 0}</span>
+        </td>
+        <td class="col-assigned">${assignedHtml}</td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-ghost btn-sm" onclick="openModal(${p.id})">Edit</button>
+            <button class="btn btn-ghost btn-sm" onclick="viewItem(${p.id})">View</button>
+            ${isDamaged
+              ? `<button class="btn btn-danger btn-sm" onclick="openDamageModal(${p.id})">Edit Damage</button>`
+              : `<button class="btn btn-amber btn-sm" onclick="openDamageModal(${p.id})">Report Damage</button>`
+            }
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function openModal(id = null) {
+    editingId = id;
+    const form = document.getElementById('product-form');
+    form.reset();
+    document.getElementById('modal-title').textContent = id ? 'Edit Asset' : 'Add Asset';
+    document.getElementById('image-preview-wrap').style.display = 'none';
+
+    await populateDropdowns();
+
+    if (id) {
+      try {
+        const res = await api.getProduct(id);
+        const p   = res.data;
+        form.name.value        = p.name;
+        form.sku.value         = p.sku;
+        form.price.value       = p.price;
+        form.quantity.value    = p.quantity;
+        form.description.value = p.description || '';
+        form.brand_model.value = p.brand_model || '';
+        form.category_id.value = p.category_id || '';
+        const supSel = document.getElementById('item-supplier');
+        if (supSel) supSel.value = p.supplier_id || '';
+        if (isParentCat) document.getElementById('subcategory-select').value = p.category_id || '';
+        if (p.image_path) {
+          document.getElementById('image-preview').src = publicUrl(p.image_path);
+          document.getElementById('image-preview-wrap').style.display = '';
+        }
+      } catch (e) { showToast(e.message, 'error'); return; }
+    }
+
+    document.getElementById('modal').classList.add('open');
+  }
+
+  async function populateDropdowns() {
+    const cats     = await api.getCategories();
+    const catSel   = document.querySelector('select[name="category_id"]');
+    const catLbl   = document.getElementById('cat-label');
+    const priceGrp = document.getElementById('price-group');
+    const qtyGrp   = document.getElementById('qty-group');
+    const subcatGrp= document.getElementById('subcat-group');
+    const subcatSel= document.getElementById('subcategory-select');
+    const parents  = cats.data.filter(c => !c.parent_id);
+    const children = cats.data.filter(c =>  c.parent_id);
+
+    if (isParentCat && filterCatId) {
+      const thisCat = cats.data.find(c => c.id === filterCatId);
+      const kids    = children.filter(c => c.parent_id == filterCatId);
+      priceGrp.style.display = 'none';
+      priceGrp.querySelector('input').removeAttribute('required');
+      qtyGrp.style.display   = '';
+      catLbl.textContent = 'Category';
+      catSel.innerHTML   = `<option value="${filterCatId}" selected>${esc(thisCat ? thisCat.name : '')}</option>`;
+      catSel.disabled    = true;
+      subcatGrp.style.display = '';
+      subcatSel.innerHTML = '<option value="">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Select subcategory ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</option>' +
+        kids.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join('');
+    } else if (filterCatId) {
+      // Non-parent category page: hide price & qty, lock category
+      const thisCat = cats.data.find(c => c.id === filterCatId);
+      priceGrp.style.display = 'none';
+      priceGrp.querySelector('input').removeAttribute('required');
+      qtyGrp.style.display   = '';
+      catSel.disabled         = false;
+      subcatGrp.style.display = 'none';
+      catLbl.textContent      = 'Category';
+      let html = '<option value="">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â None ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</option>';
+      parents.forEach(p => {
+        const kids = children.filter(c => c.parent_id == p.id);
+        if (kids.length) {
+          html += `<optgroup label="${esc(p.name)}">`;
+          kids.forEach(k => { html += `<option value="${k.id}">${esc(k.name)}</option>`; });
+          html += `</optgroup>`;
+        } else {
+          html += `<option value="${p.id}">${esc(p.name)}</option>`;
+        }
+      });
+      children.filter(c => !parents.find(p => p.id == c.parent_id))
+        .forEach(c => { html += `<option value="${c.id}">${esc(c.name)}</option>`; });
+      catSel.innerHTML = html;
+      catSel.value = filterCatId;
+    } else {
+      priceGrp.style.display = 'none';
+      priceGrp.querySelector('input').removeAttribute('required');
+      qtyGrp.style.display   = '';
+      catSel.disabled         = false;
+      subcatGrp.style.display = 'none';
+      catLbl.textContent      = 'Category';
+      let html = '<option value="">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â None ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</option>';
+      parents.forEach(p => {
+        const kids = children.filter(c => c.parent_id == p.id);
+        if (kids.length) {
+          html += `<optgroup label="${esc(p.name)}">`;
+          kids.forEach(k => { html += `<option value="${k.id}">${esc(k.name)}</option>`; });
+          html += `</optgroup>`;
+        } else {
+          html += `<option value="${p.id}">${esc(p.name)}</option>`;
+        }
+      });
+      children.filter(c => !parents.find(p => p.id == c.parent_id))
+        .forEach(c => { html += `<option value="${c.id}">${esc(c.name)}</option>`; });
+      catSel.innerHTML = html;
+
+    // Populate supplier dropdown
+    try {
+      const supRes = await api.getSuppliers();
+      const supSel = document.getElementById('item-supplier');
+      if (supSel) {
+        supSel.innerHTML = '<option value="">\u2014 None \u2014</option>' +
+          (supRes.data || []).map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('');
+      }
+    } catch (_) {}
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('price-group').style.display = 'none';
+    document.getElementById('price-group').querySelector('input').removeAttribute('required');
+    document.getElementById('qty-group').style.display = 'none';
+    document.querySelector('select[name="category_id"]').disabled = false;
+    document.getElementById('subcat-group').style.display = 'none';
+    document.getElementById('modal').classList.remove('open');
+    editingId = null;
+  }
+
+  async function submitForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const catId = isParentCat
+      ? document.getElementById('subcategory-select').value
+      : form.category_id.value;
+
+    if (isParentCat && !catId) { showToast('Please select a subcategory', 'error'); return; }
+
+    const fd = new FormData();
+    fd.append('name',        form.name.value.trim());
+    fd.append('sku',         form.sku.value.trim());
+    fd.append('price',       isParentCat ? '0' : form.price.value);
+    fd.append('quantity',    form.quantity.value);
+    fd.append('brand_model', form.brand_model.value.trim());
+    fd.append('description', form.description.value.trim());
+    fd.append('category_id', catId || '');
+    fd.append('supplier_id', document.getElementById('item-supplier') ? document.getElementById('item-supplier').value : '');
+    fd.append('quantity',    form.quantity.value);
+    const imageFile = form.image.files[0];
+    if (imageFile) fd.append('image', imageFile);
+
+    try {
+      if (editingId) {
+        await api.updateProduct(editingId, fd);
+        showToast('Asset updated', 'success');
+      } else {
+        await api.createProduct(fd);
+        showToast('Asset created', 'success');
+      }
+      closeModal();
+      loadItems();
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  function viewItem(id) {
+    const p = allItems.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('image-modal-title').textContent = p.name;
+    const img   = document.getElementById('image-modal-img');
+    const empty = document.getElementById('image-modal-empty');
+    if (p.image_path) {
+      img.src = publicUrl(p.image_path);
+      img.style.display   = '';
+      empty.style.display = 'none';
+    } else {
+      img.style.display   = 'none';
+      empty.style.display = '';
+    }
+    document.getElementById('view-category').textContent    = p.category_name || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+    document.getElementById('view-brand').textContent       = p.brand_model || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+    document.getElementById('view-sku').textContent         = p.sku || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+    document.getElementById('view-price').textContent       = 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â±' + parseFloat(p.price).toFixed(2);
+    document.getElementById('view-description').textContent = p.description || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+        const viewSup = document.getElementById('view-supplier');
+    if (viewSup) viewSup.textContent = p.supplier_name || '\u2013';
+    const viewQty = document.getElementById('view-quantity');
+    if (viewQty) viewQty.textContent = p.quantity ?? 0;
+    document.getElementById('image-modal').classList.add('open');
+  }
+
+  function closeImageModal() { document.getElementById('image-modal').classList.remove('open'); }
+
+  async function deleteItem(id) {
+    if (!confirm('Delete this asset?')) return;
+    try {
+      await api.deleteProduct(id);
+      showToast('Asset deleted', 'success');
+      loadItems();
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  async function openDamageModal(productId) {
+    const p      = allItems.find(x => x.id === productId);
+    const damage = allDamages.find(d => d.product_id === productId);
+    editingDamageId = damage ? damage.id : null;
+    const form = document.getElementById('damage-form');
+    form.reset();
+    document.getElementById('damage-modal-title').textContent = damage ? 'Edit Damage Report' : 'Report Damage';
+    document.getElementById('damage-item-name').value = p ? `${p.name} (${p.sku})` : '';
+    form.dataset.productId = productId;
+    if (damage) {
+      form.reported_by.value = damage.reported_by;
+      form.issue.value       = damage.issue;
+      form.status.value      = damage.status;
+    }
+    document.getElementById('damage-modal').classList.add('open');
+  }
+
+  function closeDamageModal() {
+    document.getElementById('damage-modal').classList.remove('open');
+    editingDamageId = null;
+  }
+
+  async function submitDamageForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = {
+      product_id:  form.dataset.productId,
+      reported_by: form.reported_by.value.trim(),
+      issue:       form.issue.value.trim(),
+      status:      form.status.value,
+    };
+    try {
+      if (editingDamageId) {
+        await api.updateDamage(editingDamageId, data);
+        showToast('Damage report updated', 'success');
+      } else {
+        await api.createDamage(data);
+        showToast('Damage reported', 'success');
+      }
+      closeDamageModal();
+      loadItems();
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+</script>
+</body>
+</html>
+
+

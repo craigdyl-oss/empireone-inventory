@@ -70,6 +70,8 @@ const auth = {
   async logout() {
     await fetch(`${AUTH_BASE}/logout`, { method: 'POST', credentials: 'include' });
     this.currentUser = null;
+    // Clear sidebar cache so next login starts fresh
+    try { sessionStorage.removeItem('_sb_user'); sessionStorage.removeItem('_sb_cats'); } catch(_) {}
     this._redirectLogin();
   },
 
@@ -121,11 +123,12 @@ const auth = {
   isAdmin()  { return this.currentUser?.role === 'admin'; },
   isStaff()  { return this.currentUser?.role === 'staff'; },
   isViewer() { return this.currentUser?.role === 'viewer'; },
-  isRequestUser() { return this.isStaff() || this.isViewer(); },
+  isManager(){ return this.currentUser?.role === 'manager'; },
+  isRequestUser() { return this.isStaff() || this.isViewer() || this.isManager(); },
 
   /** Default landing page after login */
   getLandingPage(role) {
-    if (role === 'staff' || role === 'viewer') return 'requests.html';
+    if (role === 'staff' || role === 'viewer' || role === 'manager') return 'requests.html';
     return 'index.html';
   },
 
@@ -145,7 +148,7 @@ const auth = {
     const nameEl   = document.querySelector('.user-name');
     const roleEl   = document.querySelector('.user-role');
     const avatarEl = document.querySelector('.avatar');
-    const roleLabels = { admin: 'System Manager', staff: 'HR', viewer: 'TL' };
+    const roleLabels = { admin: 'Admin', manager: 'Manager', staff: 'Staff', viewer: 'Supervisor' };
     if (nameEl)   nameEl.textContent   = user.name;
     if (roleEl)   roleEl.textContent   = roleLabels[user.role] || user.role;
     if (avatarEl) avatarEl.textContent = user.name.charAt(0).toUpperCase();

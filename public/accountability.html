@@ -9,7 +9,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Accountability Form &mdash; EmpireOne</title>
+  <title>Request Form &mdash; EmpireOne</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <style>
@@ -49,9 +49,67 @@
       cursor: pointer; transition: background 0.15s;
     }
     .btn-print:hover { background: #1fa3d4; }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px;
+      background: transparent; color: var(--muted2);
+      border: 1px solid var(--border2); border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-back:hover { background: var(--bg3); color: var(--text); }
+    .btn-submit {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px;
+      background: var(--green); color: #fff;
+      border: none; border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    /* -- Success Modal -- */
+    .success-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+      z-index: 500; align-items: center; justify-content: center;
+    }
+    .success-overlay.open { display: flex; }
+    .success-modal {
+      background: var(--bg2); border: 1px solid var(--border2);
+      border-radius: var(--radius); width: 100%; max-width: 440px;
+      padding: 40px 36px 32px; text-align: center;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+      animation: slideUp .25s ease;
+    }
+    .success-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--green-dim); border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 28px;
+    }
+    .success-modal h2 {
+      font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700;
+      color: var(--text); margin-bottom: 10px;
+    }
+    .success-modal p {
+      font-size: 14px; color: var(--muted2); line-height: 1.6; margin-bottom: 28px;
+    }
+    .success-modal-actions {
+      display: flex; gap: 10px; justify-content: center;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
     .page-content {
       padding: 28px 48px 60px;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .page-content > * {
+      width: 100%;
+      max-width: 900px;
     }
     /* Pre-fill bar */
     .prefill-bar {
@@ -109,8 +167,7 @@
       color: #111;
       border-radius: 10px;
       box-shadow: 0 8px 40px rgba(0,0,0,0.35);
-      max-width: 900px;
-      margin: 0 auto;
+      width: 100%;
       overflow: hidden;
       font-family: 'DM Sans', Arial, sans-serif;
     }
@@ -222,7 +279,16 @@
       padding: 2px 2px; outline: none; width: 100%;
     }
     .asset-table tbody td input[type="text"]:focus { border-bottom-color: #0f2057; }
-    .condition-checks { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    /* Asset table select styling (white form context) */
+    .asset-select {
+      border: none; border-bottom: 1px solid #b0b8cc;
+      background: transparent; color: #111;
+      font-size: 12px; font-family: 'DM Sans', Arial, sans-serif;
+      padding: 2px 2px; outline: none; width: 100%; cursor: pointer;
+      appearance: none; -webkit-appearance: none;
+    }
+    .asset-select:focus { border-bottom-color: #0f2057; }
+    .asset-select option { background: #fff; color: #111; }
     .condition-checks label {
       display: flex; align-items: center; gap: 4px;
       font-size: 11px; color: #444; cursor: pointer; white-space: nowrap;
@@ -330,6 +396,7 @@
       }
       .asset-table tbody td { padding: 3px 6px !important; }
       .asset-table tbody td input[type="text"] { font-size: 8.5px !important; }
+      .asset-select { font-size: 8.5px !important; }
       .condition-checks { gap: 5px !important; }
       .condition-checks label { font-size: 8px !important; }
 
@@ -359,12 +426,14 @@
   <div class="main">
     <div class="topbar">
       <div>
-        <div class="topbar-title">Accountability Form</div>
-        <div class="topbar-sub">Asset accountability and responsibility record</div>
+        <div class="topbar-title">Request Form</div>
+        <div class="topbar-sub">Fill out and submit your asset request</div>
       </div>
       <div class="topbar-actions">
+        <button class="btn-back" onclick="history.back()">&#8592; Back</button>
+        <button class="btn-submit" onclick="submitRequest()">&#10003; Submit Request</button>
         <button class="btn-print" onclick="window.print()">&#128424; Print</button>
-</div>
+      </div>
     </div>
     <div class="page-content">
       <!-- Pre-fill bar (hidden on print) -->
@@ -406,7 +475,7 @@
         <!-- Title row -->
         <div class="form-title-row">
           <span class="official-badge">Official</span>
-          <span class="form-main-title">Asset Accountability Form</span>
+          <span class="form-main-title">Asset Request Form</span>
         </div>
         <!-- Body -->
         <div class="form-body">
@@ -464,7 +533,7 @@
               </div>
               <div class="form-field">
                 <label>Assignment Type</label>
-                <input type="text" id="field-assign-type">
+                <input type="text" id="field-assign-type" placeholder="e.g. Regular, Urgent, Temporary">
               </div>
             </div>
             <div class="form-row cols-1">
@@ -484,9 +553,9 @@
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Asset Name / Description</th>
-                  <th>Asset Tag / ID</th>
                   <th>Category</th>
+                  <th>Asset Name / Description</th>
+                  <th>Serial No. / Asset Tag</th>
                   <th>Condition at Issue</th>
                 </tr>
               </thead>
@@ -560,27 +629,117 @@
     </div><!-- /page-content -->
   </div><!-- /main -->
 
+  <div id="toast-container"></div>
+
+  <!-- Success Modal -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-modal">
+      <div class="success-icon">&#10003;</div>
+      <h2>Request Submitted!</h2>
+      <p>Your asset request has been sent to the admin for approval. You'll be notified once it's reviewed.</p>
+      <div class="success-modal-actions">
+        <button class="btn-print" onclick="window.print()" style="background:transparent;color:var(--muted2);border:1px solid var(--border2);">&#128424; Print Copy</button>
+        <button class="btn-submit" onclick="window.location.href='requests.html'">&#8592; Back to Portal</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/api.js?v=24"></script>
-  <script src="js/auth.js?v=5"></script>
-  <script src="js/sidebar.js?v=61"></script>
+  <script src="js/auth.js?v=6"></script>
+  <script src="js/sidebar.js?v=64"></script>
   <script src="js/toast.js?v=2"></script>
   <script>
+    // -- Categories & products cache ----------------------------------------
+    let _categories = [];   // [{id, name}, ...]
+    let _products   = [];   // full product list
+    // Map: category_id → [{id, name, serial_number, sku}, ...]
+    let _productsByCategory = {};
+
+    async function loadCatalog() {
+      try {
+        const [catRes, prodRes] = await Promise.all([
+          api.getCategories(),
+          api.getProducts(),
+        ]);
+        _categories = catRes.data  || catRes  || [];
+        _products   = prodRes.data || prodRes || [];
+
+        // Index products by category_id
+        _productsByCategory = {};
+        for (const p of _products) {
+          const cid = p.category_id ?? 'uncategorized';
+          if (!_productsByCategory[cid]) _productsByCategory[cid] = [];
+          _productsByCategory[cid].push(p);
+        }
+      } catch (e) {
+        console.warn('Could not load catalog:', e);
+      }
+    }
+
     // -- Build asset table rows ----------------------------------------------
     const ASSET_ROWS = 5;
+
+    function buildCategoryOptions(selectedId) {
+      let opts = '<option value="">— Select category —</option>';
+      for (const c of _categories) {
+        const sel = String(c.id) === String(selectedId) ? ' selected' : '';
+        opts += `<option value="${c.id}"${sel}>${esc(c.name)}</option>`;
+      }
+      return opts;
+    }
+
+    function buildAssetOptions(categoryId, selectedName) {
+      let opts = '<option value="">— Select asset —</option>';
+      const list = categoryId ? (_productsByCategory[categoryId] || []) : [];
+      for (const p of list) {
+        const label = p.name + (p.sku ? ` (${p.sku})` : '');
+        const sel   = p.name === selectedName ? ' selected' : '';
+        opts += `<option value="${p.id}" data-name="${esc(p.name)}" data-sn="${esc(p.serial_number || p.sku || '')}"${sel}>${esc(label)}</option>`;
+      }
+      return opts;
+    }
+
+    function onCategoryChange(sel, rowIdx) {
+      const catId    = sel.value;
+      const assetSel = document.getElementById(`asset-name-${rowIdx}`);
+      const snInput  = document.getElementById(`asset-sn-${rowIdx}`);
+      assetSel.innerHTML = buildAssetOptions(catId, '');
+      snInput.value = '';
+    }
+
+    function onAssetChange(sel, rowIdx) {
+      const opt     = sel.options[sel.selectedIndex];
+      const snInput = document.getElementById(`asset-sn-${rowIdx}`);
+      snInput.value = opt ? (opt.dataset.sn || '') : '';
+    }
+
     function buildAssetRows(assets) {
       const tbody = document.getElementById('asset-tbody');
       tbody.innerHTML = '';
       for (let i = 0; i < ASSET_ROWS; i++) {
-        const a = assets && assets[i] ? assets[i] : null;
-        const name     = a ? (a.product_name || a.asset_name || '') : '';
-        const tag      = a ? (a.serial_number || a.asset_tag || a.product_id || '') : '';
-        const category = a ? (a.category_name || a.category || '') : '';
+        const a        = assets && assets[i] ? assets[i] : null;
+        const catId    = a ? (a.category_id   || '') : '';
+        const catName  = a ? (a.category_name || a.category || '') : '';
+        const name     = a ? (a.product_name  || a.asset_name || '') : '';
+        const tag      = a ? (a.serial_number || a.asset_tag  || '') : '';
+
+        // Resolve category id from name if only name is available
+        const resolvedCatId = catId || (_categories.find(c => c.name === catName)?.id || '');
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${i + 1}</td>
-          <td><input type="text" value="${esc(name)}"></td>
-          <td><input type="text" value="${esc(String(tag))}"></td>
-          <td><input type="text" value="${esc(category)}"></td>
+          <td>
+            <select id="cat-${i}" class="asset-select" onchange="onCategoryChange(this,${i})">
+              ${buildCategoryOptions(resolvedCatId)}
+            </select>
+          </td>
+          <td>
+            <select id="asset-name-${i}" class="asset-select" onchange="onAssetChange(this,${i})">
+              ${buildAssetOptions(resolvedCatId, name)}
+            </select>
+          </td>
+          <td><input type="text" id="asset-sn-${i}" value="${esc(String(tag))}"></td>
           <td>
             <div class="condition-checks">
               <label><input type="checkbox" name="cond-${i}" value="good"> Good</label>
@@ -591,9 +750,6 @@
         tbody.appendChild(tr);
       }
     }
-
-    // Build empty rows on load
-    buildAssetRows([]);
 
     // Set today's date as default for Date Issued
     (function() {
@@ -606,6 +762,7 @@
 
     // -- Pre-fill from assignee (search) ------------------------------------
     let _assigneeList = [];   // [{name, station, assets, ...}]
+    let _userByName   = {};   // name (lowercase) → {role, contact_number, email}
     let _activeIdx    = -1;   // keyboard navigation index
 
     async function loadAssignees() {
@@ -615,7 +772,41 @@
       } catch (e) {
         console.warn('Could not load assignees:', e);
       }
+
+      // Load catalog (categories + products) in parallel
+      await loadCatalog();
+      // Build empty rows now that catalog is ready
+      buildAssetRows([]);
+
+      // Build a name→user map for contact/position auto-fill.
+      // Seed with the current logged-in user first (always available).
+      const me = auth.currentUser;
+      if (me && me.name) {
+        _userByName[me.name.toLowerCase()] = {
+          role:           me.role           || '',
+          contact_number: me.contact_number || '',
+          email:          me.email          || '',
+          username:       me.username       || '',
+        };
+      }
+      // For admins, load all users so any assignee can be matched.
+      if (auth.isAdmin()) {
+        try {
+          const users = await auth.getUsers();
+          users.forEach(u => {
+            _userByName[u.name.toLowerCase()] = {
+              role:           u.role           || '',
+              contact_number: u.contact_number || '',
+              email:          u.email          || '',
+              username:       u.username       || '',
+            };
+          });
+        } catch (_) { /* ignore */ }
+      }
     }
+
+    // Role label map (matches users.html)
+    const _roleLabels = { admin: 'Admin', manager: 'Manager', staff: 'Staff', viewer: 'Supervisor' };
 
     function applyAssignee(assignee) {
       if (!assignee) return;
@@ -624,6 +815,16 @@
       if (assignee.station) {
         document.getElementById('field-dept').value = assignee.station;
       }
+
+      // Fill position / contact / email from user record if available
+      const userInfo = _userByName[(assignee.name || '').toLowerCase()];
+      if (userInfo) {
+        document.getElementById('field-empid').value   = userInfo.username       || '';
+        document.getElementById('field-role').value    = _roleLabels[userInfo.role] || userInfo.role || '';
+        document.getElementById('field-contact').value = userInfo.contact_number || '';
+        document.getElementById('field-email').value   = userInfo.email          || '';
+      }
+
       buildAssetRows(assignee.assets || []);
 
       if (assignee.assets && assignee.assets.length > 0) {
@@ -734,19 +935,122 @@
       setTimeout(closeDropdown, 150);
     });
 
+    // -- Submit Request ------------------------------------------------------
+    function submitRequest() {
+      const name    = document.getElementById('field-fullname').value.trim();
+      const purpose = document.getElementById('field-purpose').value.trim();
+
+      if (!name) {
+        showToast('Please enter the assignee name before submitting.', 'error');
+        document.getElementById('field-fullname').focus();
+        return;
+      }
+
+      if (!purpose) {
+        showToast('Please enter a purpose or project before submitting.', 'error');
+        document.getElementById('field-purpose').focus();
+        return;
+      }
+
+      // Collect asset rows
+      const assets = [];
+      for (let i = 0; i < ASSET_ROWS; i++) {
+        const catSel   = document.getElementById(`cat-${i}`);
+        const assetSel = document.getElementById(`asset-name-${i}`);
+        const snInput  = document.getElementById(`asset-sn-${i}`);
+        const assetName = assetSel?.options[assetSel.selectedIndex]?.dataset.name || '';
+        if (assetName) {
+          const conditions = [];
+          document.querySelectorAll(`input[name="cond-${i}"]:checked`).forEach(cb => conditions.push(cb.value));
+          assets.push({
+            name:      assetName,
+            tag:       snInput?.value.trim() || '',
+            category:  catSel?.options[catSel.selectedIndex]?.text || '',
+            condition: conditions.join(', ')
+          });
+        }
+      }
+
+      const payload = {
+        assignee:        name,
+        department:      document.getElementById('field-dept').value.trim(),
+        purpose:         purpose,
+        date_deployed:   document.getElementById('field-date-assigned').value.trim(),
+        expected_return: document.getElementById('field-return-date').value.trim(),
+        remarks:         document.getElementById('field-remarks').value.trim(),
+        assets
+      };
+
+      const btn = document.querySelector('.btn-submit');
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting…'; }
+
+      // Submit as an approval request — admin gets notified automatically
+      api.submitApproval({
+        action_type:   'create',
+        resource_type: 'asset_request',
+        resource_name: name,
+        notes:         purpose,
+        payload,
+      })
+        .then(() => {
+          // Show success modal — prevents resubmission
+          document.getElementById('success-overlay').classList.add('open');
+          // Keep submit button disabled so the form can't be resubmitted
+          if (btn) { btn.disabled = true; btn.textContent = '✓ Submitted'; }
+        })
+        .catch(err => {
+          showToast('Failed to submit: ' + (err.message || 'Unknown error'), 'error');
+          if (btn) { btn.disabled = false; btn.textContent = '✓ Submit Request'; }
+        });
+    }
+
     // -- Auth & init ---------------------------------------------------------
     auth.initPage({ onReady: async () => {
+      // Hide Submit button for admins — they approve, not request
+      if (auth.isAdmin()) {
+        const btn = document.querySelector('.btn-submit');
+        if (btn) btn.style.display = 'none';
+      }
+
       await loadAssignees();
       const params = new URLSearchParams(window.location.search);
       const assigneeName = params.get('assignee');
+
       if (assigneeName) {
+        // Pre-fill from URL param (e.g. opened from an approved request)
         const match = _assigneeList.find(a => a.name.toLowerCase() === assigneeName.toLowerCase());
         if (match) {
           selectAssignee(match);
         } else {
-          document.getElementById('field-fullname').value = assigneeName;
+          // No assignment record — fill from user profile if available
+          document.getElementById('field-fullname').value  = assigneeName;
           document.getElementById('assignee-search').value = assigneeName;
-          document.getElementById('prefill-hint').textContent = 'Employee pre-filled from approved request.';
+          const userInfo = _userByName[assigneeName.toLowerCase()];
+          if (userInfo) {
+            document.getElementById('field-empid').value   = userInfo.username       || '';
+            document.getElementById('field-role').value    = _roleLabels[userInfo.role] || userInfo.role || '';
+            document.getElementById('field-contact').value = userInfo.contact_number || '';
+            document.getElementById('field-email').value   = userInfo.email          || '';
+          }
+          document.getElementById('prefill-hint').textContent = 'Pre-filled from your profile.';
+        }
+      } else {
+        // Auto-fill with the currently logged-in user
+        const me = auth.currentUser;
+        if (me) {
+          const match = _assigneeList.find(a => a.name.toLowerCase() === me.name.toLowerCase());
+          if (match) {
+            selectAssignee(match);
+          } else {
+            // User exists but has no assignments — fill what we know
+            document.getElementById('field-fullname').value  = me.name  || '';
+            document.getElementById('assignee-search').value = me.name  || '';
+            document.getElementById('field-empid').value     = me.username       || '';
+            document.getElementById('field-role').value      = _roleLabels[me.role] || me.role || '';
+            document.getElementById('field-contact').value   = me.contact_number || '';
+            document.getElementById('field-email').value     = me.email          || '';
+            document.getElementById('prefill-hint').textContent = `Pre-filled with your profile, ${me.name}.`;
+          }
         }
       }
     }});

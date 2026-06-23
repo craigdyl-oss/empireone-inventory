@@ -41,6 +41,12 @@ class ProductModel {
         return $stmt->fetch();
     }
 
+    public function findBySerial(string $serial): array|false {
+        $stmt = $this->db->prepare('SELECT * FROM products WHERE serial_number = ? LIMIT 1');
+        $stmt->execute([$serial]);
+        return $stmt->fetch() ?: false;
+    }
+
     public function findLowStock(int $threshold): array {
         $stmt = $this->db->prepare(
             'SELECT p.*, c.name AS category_name, s.name AS supplier_name

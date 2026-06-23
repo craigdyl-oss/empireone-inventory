@@ -281,8 +281,8 @@
           <h3 id="cat-chart-title">Stock In vs Deployed</h3>
           <div style="display:flex;align-items:center;gap:14px;">
             <div style="display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted2);">
-              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#29b6e8;display:inline-block;"></span>Stock In</span>
-              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#3ecf8e;display:inline-block;"></span>Deployed</span>
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#3ecf8e;display:inline-block;"></span>Stock In</span>
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:3px;background:#29b6e8;display:inline-block;"></span>Deployed</span>
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-sm period-btn active" id="cat-range-1day"   onclick="setCatRange('1day')">Last 1 day</button>
@@ -372,7 +372,121 @@
 
     </div>
 
-    <!-- Category mini-cards -->
+    <!-- -- Asset Age ----------------------------------------------- -->
+    <div class="section-heading" style="margin-top:8px;">
+      <h2>Asset Age</h2>
+    </div>
+
+    <!-- Asset age funnel card -->
+    <div class="chart-card" style="margin-bottom:32px;padding:28px 32px 24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="color:var(--blue);font-size:18px;">&#8803;</span>
+          <span style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--blue);">Asset age funnel</span>
+        </div>
+        <span style="font-size:12px;color:var(--muted);">by count</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr auto;gap:32px;align-items:start;">
+
+        <!-- Left: funnel bars -->
+        <div style="display:flex;flex-direction:column;gap:0;">
+
+          <!-- New row (full width bar) -->
+          <div style="display:grid;grid-template-columns:90px 1fr 70px;gap:16px;align-items:center;margin-bottom:4px;">
+            <span style="font-size:14px;color:var(--muted2);text-align:right;">New</span>
+            <div style="position:relative;height:48px;border-radius:10px;background:#3ecf8e;display:flex;align-items:center;justify-content:center;transition:width .6s ease;" id="funnel-bar-new">
+              <span id="funnel-val-new" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;">0</span>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">&lt;&nbsp;1 yr</span>
+          </div>
+
+          <!-- Attrition label -->
+          <div style="display:grid;grid-template-columns:90px 1fr 70px;gap:16px;align-items:center;margin-bottom:4px;">
+            <span></span>
+            <div id="funnel-attrition-label" style="text-align:center;font-size:11px;color:var(--muted);padding:2px 0;">
+              <span style="color:var(--muted);">&#9660;</span> <span id="funnel-attrition-pct">100%</span> attrition
+            </div>
+            <span></span>
+          </div>
+
+          <!-- Active -->
+          <div style="display:grid;grid-template-columns:90px 1fr 70px;gap:16px;align-items:center;margin-bottom:4px;">
+            <span style="font-size:14px;color:var(--muted2);text-align:right;">Active</span>
+            <div style="display:flex;justify-content:center;">
+              <div style="position:relative;width:40%;min-width:80px;height:48px;border-radius:10px;background:#29b6e8;display:flex;align-items:center;justify-content:center;transition:width .6s ease;" id="funnel-bar-active">
+                <span id="funnel-val-active" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;">0</span>
+              </div>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">1–3 yrs</span>
+          </div>
+
+          <!-- Aging -->
+          <div style="display:grid;grid-template-columns:90px 1fr 70px;gap:16px;align-items:center;margin-bottom:4px;">
+            <span style="font-size:14px;color:var(--muted2);text-align:right;">Aging</span>
+            <div style="display:flex;justify-content:center;">
+              <div style="position:relative;width:32%;min-width:80px;height:48px;border-radius:10px;background:#f5a623;display:flex;align-items:center;justify-content:center;transition:width .6s ease;" id="funnel-bar-aging">
+                <span id="funnel-val-aging" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;">0</span>
+              </div>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">3–5 yrs</span>
+          </div>
+
+          <!-- Old -->
+          <div style="display:grid;grid-template-columns:90px 1fr 70px;gap:16px;align-items:center;margin-bottom:4px;">
+            <span style="font-size:14px;color:var(--muted2);text-align:right;">Old</span>
+            <div style="display:flex;justify-content:center;">
+              <div style="position:relative;width:24%;min-width:80px;height:48px;border-radius:10px;background:#f97316;display:flex;align-items:center;justify-content:center;transition:width .6s ease;" id="funnel-bar-old">
+                <span id="funnel-val-old" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;">0</span>
+              </div>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">5–7 yrs</span>
+          </div>
+
+          <!-- End of Life -->
+          <div style="display:grid;grid-template-columns:90px 1fr 70px;gap:16px;align-items:center;margin-bottom:20px;">
+            <span style="font-size:14px;color:var(--muted2);text-align:right;">End of life</span>
+            <div style="display:flex;justify-content:center;">
+              <div style="position:relative;width:16%;min-width:80px;height:48px;border-radius:10px;background:#f45b69;display:flex;align-items:center;justify-content:center;transition:width .6s ease;" id="funnel-bar-eol">
+                <span id="funnel-val-eol" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;">0</span>
+              </div>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">7+ yrs</span>
+          </div>
+
+          <!-- Legend -->
+          <div style="display:flex;gap:20px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+            <span style="font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#3ecf8e;display:inline-block;"></span>New <strong id="leg-val-new" style="color:var(--text);">0</strong></span>
+            <span style="font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#29b6e8;display:inline-block;"></span>Active <strong id="leg-val-active" style="color:var(--text);">0</strong></span>
+            <span style="font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#f5a623;display:inline-block;"></span>Aging <strong id="leg-val-aging" style="color:var(--text);">0</strong></span>
+            <span style="font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#f97316;display:inline-block;"></span>Old <strong id="leg-val-old" style="color:var(--text);">0</strong></span>
+            <span style="font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#f45b69;display:inline-block;"></span>End of life <strong id="leg-val-eol" style="color:var(--text);">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Right: summary stat cards -->
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:180px;">
+          <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px 18px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Total Assets</div>
+            <div id="funnel-total" style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--blue);line-height:1;">0</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">across all stages</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px 18px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Reach End of Life</div>
+            <div id="funnel-eol-pct" style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#f45b69;line-height:1;">0%</div>
+            <div id="funnel-eol-sub" style="font-size:11px;color:var(--muted);margin-top:4px;">0 assets (7+ yrs)</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px 18px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">At Risk</div>
+            <div id="funnel-at-risk" style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#f5a623;line-height:1;">0</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">Aging + Old + EoL</div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /age funnel card -->
+
+    <!-- -- Assets by Category ---------------------------------------- -->
     <div class="section-heading">
       <h2>Assets by Category</h2>
       <a href="categories.html" class="btn btn-ghost btn-sm">Manage &#8594;</a>
@@ -381,99 +495,15 @@
       <div style="color:var(--muted);font-size:13px;">Loading&hellip;</div>
     </div>
 
-    <!-- -- Asset Age ----------------------------------------------- -->
-    <div class="section-heading" style="margin-top:8px;">
-      <h2>Asset Age</h2>
-    </div>
-
-    <!-- Donut LEFT + (flow strip + stat cards) RIGHT -->
-    <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;margin-bottom:32px;align-items:start;">
-
-      <!-- Left: By age group donut -->
-      <div class="chart-card">
-        <div class="chart-card-header">
-          <h3>&#x1F504; By age group</h3>
-          <span>by count</span>
-        </div>
-        <div class="chart-wrap doughnut">
-          <canvas id="chart-age-donut" height="220"></canvas>
-        </div>
-        <div class="chart-legend" id="legend-age"></div>
-      </div>
-
-      <!-- Right: age flow strip stacked above stat cards -->
-      <div style="display:flex;flex-direction:column;gap:16px;">
-
-        <!-- Age flow strip -->
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;" id="age-flow-strip">
-          <div class="chart-card" style="padding:16px 18px 12px;">
-            <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">New</div>
-            <div id="age-flow-new" style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#3ecf8e;line-height:1;">0</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">&lt; 1 yr</div>
-            <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:4px;margin-top:8px;overflow:hidden;"><div id="age-bar-new" style="height:100%;border-radius:4px;background:#3ecf8e;width:0%;transition:width .6s ease;"></div></div>
-          </div>
-          <div class="chart-card" style="padding:16px 18px 12px;">
-            <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Active</div>
-            <div id="age-flow-active" style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#29b6e8;line-height:1;">0</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">1&ndash;3 yrs</div>
-            <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:4px;margin-top:8px;overflow:hidden;"><div id="age-bar-active" style="height:100%;border-radius:4px;background:#29b6e8;width:0%;transition:width .6s ease;"></div></div>
-          </div>
-          <div class="chart-card" style="padding:16px 18px 12px;">
-            <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Aging</div>
-            <div id="age-flow-aging" style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#f5a623;line-height:1;">0</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">3&ndash;5 yrs</div>
-            <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:4px;margin-top:8px;overflow:hidden;"><div id="age-bar-aging" style="height:100%;border-radius:4px;background:#f5a623;width:0%;transition:width .6s ease;"></div></div>
-          </div>
-          <div class="chart-card" style="padding:16px 18px 12px;">
-            <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Old</div>
-            <div id="age-flow-old" style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#f97316;line-height:1;">0</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">5&ndash;7 yrs</div>
-            <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:4px;margin-top:8px;overflow:hidden;"><div id="age-bar-old" style="height:100%;border-radius:4px;background:#f97316;width:0%;transition:width .6s ease;"></div></div>
-          </div>
-          <div class="chart-card" style="padding:16px 18px 12px;">
-            <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">End of Life</div>
-            <div id="age-flow-eol" style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#f45b69;line-height:1;">0</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">7+ yrs</div>
-            <div style="height:4px;background:rgba(255,255,255,0.07);border-radius:4px;margin-top:8px;overflow:hidden;"><div id="age-bar-eol" style="height:100%;border-radius:4px;background:#f45b69;width:0%;transition:width .6s ease;"></div></div>
-          </div>
-        </div>
-
-        <!-- Age summary stat cards -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
-          <div class="stat-card blue" style="padding:20px 22px 16px;">
-            <div class="stat-label">Total Assets</div>
-            <div class="stat-value" id="age-stat-total" style="font-size:36px;">&ndash;</div>
-            <div class="stat-sub" id="age-stat-total-sub">all deployed</div>
-          </div>
-          <div class="stat-card amber" style="padding:20px 22px 16px;">
-            <div class="stat-label">Avg. Age</div>
-            <div class="stat-value" id="age-stat-avg" style="font-size:36px;">&ndash;</div>
-            <div class="stat-sub">across all assets</div>
-          </div>
-          <div class="stat-card red" style="padding:20px 22px 16px;">
-            <div class="stat-label">End of Life</div>
-            <div class="stat-value" id="age-stat-eol" style="font-size:36px;">&ndash;</div>
-            <div class="stat-sub">need replacement</div>
-          </div>
-          <div class="stat-card amber" style="padding:20px 22px 16px;">
-            <div class="stat-label">Needs Repair</div>
-            <div class="stat-value" id="age-stat-repair" style="font-size:36px;">&ndash;</div>
-            <div class="stat-sub">flagged assets</div>
-          </div>
-        </div>
-
-      </div><!-- /right column -->
-    </div><!-- /age grid -->
-
   </div>
 </div>
 
 <div id="toast-container"></div>
 
 <script src="js/api.js?v=24"></script>
-<script src="js/auth.js?v=5"></script>
+<script src="js/auth.js?v=6"></script>
 <script src="js/toast.js?v=2"></script>
-<script src="js/sidebar.js?v=61"></script>
+<script src="js/sidebar.js?v=64"></script>
 <script>
   // -- Chart.js global defaults ----------------------------------------------
   Chart.defaults.color          = '#6b7080';
@@ -604,7 +634,7 @@
         if (locSel) locSel.value = saved || '';
       }
 
-      // Always read location from localStorage ï¿½ never rely solely on dropdown.value
+      // Always read location from localStorage ? never rely solely on dropdown.value
       const selectedLoc = localStorage.getItem('emp_location_id') || '';
       const filteredProducts = selectedLoc
         ? products.data.filter(p => String(p.location_id) === selectedLoc)
@@ -879,8 +909,8 @@
             {
               label: 'Stock In',
               data: stockData,
-              backgroundColor: 'rgba(41,182,232,0.25)',
-              borderColor: '#29b6e8',
+              backgroundColor: 'rgba(62,207,142,0.25)',
+              borderColor: '#3ecf8e',
               borderWidth: 2,
               borderRadius: 5,
               borderSkipped: false,
@@ -888,8 +918,8 @@
             {
               label: 'Deployed',
               data: deployData,
-              backgroundColor: 'rgba(62,207,142,0.25)',
-              borderColor: '#3ecf8e',
+              backgroundColor: 'rgba(41,182,232,0.25)',
+              borderColor: '#29b6e8',
               borderWidth: 2,
               borderRadius: 5,
               borderSkipped: false,
@@ -1016,20 +1046,11 @@
   }
 
   // -- Asset Age section ----------------------------------------------------
-  let chartAgeDonut = null;
 
   function ageYears(dateStr) {
     if (!dateStr) return 0;
     const ms = Date.now() - new Date(dateStr).getTime();
     return ms < 0 ? 0 : ms / (1000 * 60 * 60 * 24 * 365.25);
-  }
-
-  function fmtAvgAge(yrs) {
-    if (yrs < 1) {
-      const m = Math.round(yrs * 12);
-      return (m <= 1 ? '1' : m) + ' <span style="font-size:18px;font-weight:600;">mo' + (m === 1 ? '' : 's') + '</span>';
-    }
-    return yrs.toFixed(1) + ' <span style="font-size:18px;font-weight:600;">yrs</span>';
   }
 
   function ageStage(yrs) {
@@ -1043,59 +1064,60 @@
   function renderAgeSection(products, damages) {
     const total = products.length;
     const ages  = products.map(p => ageYears(p.created_at));
-    const avg   = total > 0 ? ages.reduce((a, b) => a + b, 0) / total : 0;
     const eolCount = ages.filter(a => a >= 7).length;
     const openDmgIds = new Set(damages.filter(d => d.status === 'damaged').map(d => d.product_id));
     const repairCount = products.filter(p => openDmgIds.has(p.id)).length;
 
-    // Stat cards
-    document.getElementById('age-stat-total').textContent    = total;
-    document.getElementById('age-stat-total-sub').textContent = total === 1 ? '1 asset total' : total + ' assets total';
-    document.getElementById('age-stat-avg').innerHTML  = fmtAvgAge(avg);
-    document.getElementById('age-stat-eol').textContent    = eolCount;
-    document.getElementById('age-stat-repair').textContent = repairCount;
-
-    // Flow strip
     const counts = { new:0, active:0, aging:0, old:0, eol:0 };
     products.forEach(p => { counts[ageStage(ageYears(p.created_at))]++; });
     const t = total || 1;
-    ['new','active','aging','old','eol'].forEach(s => {
-      const el = document.getElementById('age-flow-' + s);
-      const bar = document.getElementById('age-bar-' + s);
-      if (el)  el.textContent = counts[s];
-      if (bar) setTimeout(() => { bar.style.width = Math.round((counts[s] / t) * 100) + '%'; }, 50);
+
+    // Funnel values
+    const stages = ['new','active','aging','old','eol'];
+    stages.forEach(s => {
+      const v = document.getElementById('funnel-val-' + s);
+      const lv = document.getElementById('leg-val-' + s);
+      if (v)  v.textContent  = counts[s];
+      if (lv) lv.textContent = counts[s];
     });
 
-    // Donut chart
-    const labels = ['New','Active','Aging','Old','End of Life'];
-    const data   = [counts.new, counts.active, counts.aging, counts.old, counts.eol];
-    const colors = ['#3ecf8e','#29b6e8','#f5a623','#f97316','#f45b69'];
-    if (chartAgeDonut) chartAgeDonut.destroy();
-    chartAgeDonut = new Chart(document.getElementById('chart-age-donut'), {
-      type: 'doughnut',
-      data: {
-        labels: labels.map((l, i) => l + ' ' + data[i]),
-        datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }],
-      },
-      options: {
-        cutout: '68%',
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed } },
-        },
-      },
-    });
+    // Funnel bar widths — New is always 100%, others scale relative to New
+    const newMax = counts.new || 1;
+    setTimeout(() => {
+      // New bar fills the grid column — handled by CSS, just update value
+      // Active–EoL bars shrink proportionally
+      const pcts = {
+        active: Math.max(16, Math.round((counts.active / newMax) * 100)),
+        aging:  Math.max(16, Math.round((counts.aging  / newMax) * 100)),
+        old:    Math.max(16, Math.round((counts.old    / newMax) * 100)),
+        eol:    Math.max(16, Math.round((counts.eol    / newMax) * 100)),
+      };
+      ['active','aging','old','eol'].forEach(s => {
+        const bar = document.getElementById('funnel-bar-' + s);
+        if (bar) bar.style.width = pcts[s] + '%';
+      });
+    }, 80);
 
-    // Custom legend matching Asset Status style
-    const legend = document.getElementById('legend-age');
-    if (legend) {
-      legend.innerHTML = labels.map((l, i) => `
-        <div class="legend-item">
-          <span class="legend-dot" style="background:${colors[i]}"></span>
-          <span>${l}</span>
-          <span class="legend-val">${data[i]}</span>
-        </div>`).join('');
-    }
+    // Attrition label
+    const attrPct = counts.new > 0
+      ? Math.round(((counts.new - (counts.eol)) / counts.new) * 100)
+      : 100;
+    const attrEl = document.getElementById('funnel-attrition-pct');
+    if (attrEl) attrEl.textContent = attrPct + '%';
+
+    // Right-side summary cards
+    const totalEl = document.getElementById('funnel-total');
+    if (totalEl) totalEl.textContent = total;
+
+    const eolPct = total > 0 ? Math.round((eolCount / total) * 100) : 0;
+    const eolPctEl = document.getElementById('funnel-eol-pct');
+    const eolSubEl = document.getElementById('funnel-eol-sub');
+    if (eolPctEl) eolPctEl.textContent = eolPct + '%';
+    if (eolSubEl) eolSubEl.textContent = eolCount + ' asset' + (eolCount !== 1 ? 's' : '') + ' (7+ yrs)';
+
+    const atRisk = counts.aging + counts.old + counts.eol;
+    const riskEl = document.getElementById('funnel-at-risk');
+    if (riskEl) riskEl.textContent = atRisk;
   }
 
   // -- Auto-refresh when employees page deploys/undeploys an asset ----------

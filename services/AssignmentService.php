@@ -25,6 +25,10 @@ class AssignmentService {
         return $this->model->findByProduct($productId);
     }
 
+    public function getByAssigneeName(string $name): array {
+        return $this->model->findByAssigneeName($name);
+    }
+
     public function getById(int $id): array {
         $a = $this->model->findById($id);
         if (!$a) throw new RuntimeException("Assignment not found", 404);
@@ -98,7 +102,8 @@ class AssignmentService {
     /** Delete an assignment record (admin only) */
     public function delete(int $id): void {
         $assignment = $this->getById($id);
-        // If still active, free the product
+        // If still active, free the product back to available
+        // (DamageService will override this to under_repair if condition was damaged)
         if ($assignment['status'] === 'active') {
             $this->productModel->update((int)$assignment['product_id'], ['asset_status' => 'available']);
         }
